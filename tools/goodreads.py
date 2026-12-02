@@ -1,6 +1,9 @@
 # Rebuilds data/reading.js from my Goodreads "read" shelf.
 #   python tools/goodreads.py            fetches the feed and writes data/reading.js
 #   python tools/goodreads.py feed.xml   uses a saved copy of the feed instead
+#   python tools/goodreads.py export.csv uses the library export (Goodreads > My Books > Import and export > Export library).
+#                                        Use this when the feed is unavailable (it 404s since Dec 2026). Covers already in
+#                                        data/reading.js are kept; new ones come from Open Library by ISBN.
 # Edit PICKS and TOP below to change the book of the month and the top five; everything else comes from Goodreads.
 import xml.etree.ElementTree as ET, json, re, sys, os, urllib.request
 from datetime import datetime
@@ -8,7 +11,10 @@ from datetime import datetime
 USER = '184573168'
 HERE = os.path.dirname(os.path.abspath(__file__))
 out = os.path.normpath(os.path.join(HERE, '..', 'data', 'reading.js'))
-if len(sys.argv) > 1:
+CSV = len(sys.argv) > 1 and sys.argv[1].lower().endswith('.csv')
+if CSV:
+    root = None
+elif len(sys.argv) > 1:
     root = ET.parse(sys.argv[1]).getroot()
 else:
     req = urllib.request.Request(f'https://www.goodreads.com/review/list_rss/{USER}?shelf=read&per_page=200', headers={'User-Agent': 'Mozilla/5.0'})
@@ -30,7 +36,30 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 
 books = []
-for it in root.iter('item'):
+def from_csv(path):
+    import csv
+    # Keep the covers we already have, by id
+    have = {}
+    if os.path.exists(out):
+        for m in re.finditer(r'id: "([^"]+)".*?cover: "([^"]+)"', open(out, encoding='utf-8').read()):
+            have[m.group(1)] = m.group(2)
+    rows = list(csv.DictReader(open(path, encoding='utf-8-sig')))
+    for r in rows:
+        if r.get('Exclusive Shelf') != 'read' or not r.get('Date Read'):
+            continue
+        d = datetime.strptime(r['Date Read'], '%Y/%m/%d')
+        title = clean_title(r['Title'])
+        b = {'id': slug(title), 'title': title, 'author': re.sub(r'\s+', ' ', r['Author']).strip(), 'year': d.year, 'month': d.month, 'stars': int(r.get('My Rating') or 0)}
+        if PICKS.get((d.year, d.month)) == title: b['pick'] = True
+        if title in TOP: b['top'] = TOP[title]
+        isbn = re.sub(r'[^0-9X]', '', r.get('ISBN13') or '') or re.sub(r'[^0-9X]', '', r.get('ISBN') or '')
+        b['cover'] = have.get(b['id']) or (f'https://covers.openlibrary.org/b/isbn/{isbn}-L.jpg?default=false' if isbn else '')
+        if not b['cover']: del b['cover']
+        b['spine'] = PALETTE[sum(map(ord, title)) % len(PALETTE)]
+        books.append(b)
+if CSV:
+    from_csv(sys.argv[1])
+for it in (root.iter('item') if root is not None else []):
     g = lambda k: (it.findtext(k) or '').strip()
     read = g('user_read_at')
     if not read:
@@ -41,7 +70,7 @@ for it in root.iter('item'):
     b = {'id': slug(title), 'title': title, 'author': author, 'year': d.year, 'month': d.month, 'stars': int(g('user_rating') or 0)}
     if PICKS.get((d.year, d.month)) == title: b['pick'] = True
     if title in TOP: b['top'] = TOP[title]
-    b['cover'] = g('book_large_image_url') or g('book_image_url')
+    b['cover'] = re.sub(r'\._S[XY]\d+_(?=\.jpg)', '', g('book_large_image_url') or g('book_image_url'))  # the full-size original
     b['spine'] = PALETTE[sum(map(ord, title)) % len(PALETTE)]
     books.append(b)
 books.sort(key=lambda b: (b['year'], b['month'], b['title']))

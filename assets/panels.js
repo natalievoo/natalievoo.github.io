@@ -41,6 +41,8 @@
     let current = 'welcome';
     const rendered = new Map(); // app -> last param rendered
     function show(id, param, push = true) {
+        // Reading is its own page now: the bookshelf
+        if (id === 'reading') { location.href = `books.html${param ? '#' + encodeURIComponent(param) : ''}`; return; }
         const panel = document.getElementById(`panel-${id}`);
         if (!panel) return;
         if (current !== id) {
