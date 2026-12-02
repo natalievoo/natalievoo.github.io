@@ -5,16 +5,18 @@
     const I = '#1e1a15';
     const ln = `fill="none" stroke="${I}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`;
     // Dock items: a small drawing on a pastel tile, and a lowercase label
+    // Dock icons are 8×8 pixel drawings, 4px a pixel on a 32px tile
+    const PAL = { R: '#b3362b', D: '#8f1f1a', W: '#fff', C: '#f4efe4', K: '#1e1a15', G: '#f2c14e', B: '#2f5d8c', E: '#3d8b7d', P: '#e8a33a', T: '#e9d6b0', N: '#c79a5b', Y: '#f6d55c', F: '#fbefdc', L: '#9ec2a0', O: '#6b6b6b' };
+    const px = (rows) => `<g shape-rendering="crispEdges">${rows.map((r, y) => [...r].map((c, x) => (PAL[c] ? `<rect x="${x * 4}" y="${y * 4}" width="4.1" height="4.1" fill="${PAL[c]}"/>` : '')).join('')).join('')}</g>`;
     const APPS = [
-        { id: 'about', label: 'about', tile: '#ffd9d3', icon: `<rect x="6" y="6" width="20" height="20" rx="3" fill="#b3362b"/><text x="16" y="17.5" text-anchor="middle" dominant-baseline="central" font-family="'LXGW WenKai TC',KaiTi,serif" font-weight="700" font-size="15" fill="#fff">鄔</text>` },
-        { id: 'travel', label: 'travel', tile: '#c8d9f0', icon: `<rect x="8" y="4" width="16" height="24" rx="2" fill="#b3362b" ${ln} stroke="#8f1f1a"/><circle cx="16" cy="15" r="4.5" fill="none" stroke="#f2c14e" stroke-width="1"/><path d="M12 23 h8" stroke="#f2c14e" stroke-width="1"/>` },
-        { id: 'reading', label: 'reading', tile: '#f1e9d6', icon: `<rect x="6" y="5" width="7" height="22" rx="1" fill="#fff" ${ln}/><rect x="13" y="8" width="7" height="19" rx="1" fill="#fff" ${ln}/><rect x="20" y="4" width="6" height="23" rx="1" fill="#fff" ${ln}/><path d="M8.5 9 v12 M15.5 12 v11" stroke="${I}" stroke-width="1" opacity=".4"/>` },
-        { id: 'writing', label: 'writing', tile: '#d9ebdd', icon: `<rect x="7" y="4" width="18" height="24" fill="#fff" ${ln}/><path d="M11 10 h10 M11 14 h10 M11 18 h7" stroke="${I}" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>` },
-        { id: 'projects', label: 'projects', tile: '#e2e2e0', icon: `<rect x="4" y="6" width="24" height="20" rx="2" fill="#fff" ${ln}/><path d="M4 11 h24" stroke="${I}" stroke-width="1.2"/><circle cx="8" cy="8.5" r="1" fill="${I}"/><circle cx="11" cy="8.5" r="1" fill="${I}"/><path d="M9 21 l4 -5 l3 3 l4 -6 l3 5" fill="none" stroke="${I}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>` },
-        { id: 'life', label: 'life', tile: '#ffe3ed', icon: `<rect x="6" y="4" width="20" height="24" fill="#fff" ${ln} transform="rotate(-6 16 16)"/><rect x="8.5" y="6.5" width="15" height="13" fill="#e9e5dc" transform="rotate(-6 16 16)"/><circle cx="19" cy="11" r="2" fill="#f2c14e" transform="rotate(-6 16 16)"/>` },
-        { id: 'play', label: 'play', tile: '#f6e7b8', icon: `<g shape-rendering="crispEdges">${['....RR..', '...WWWR.', '...WKWO.', '...WWW..', '.W.WWWW.', '.WWWWWW.', '..WWWW..', '...O.O..'].map((r, y) => [...r].map((c, x) => ({ W: '#fff', R: '#b3362b', K: '#1e1a15', O: '#e8a33a' }[c] ? `<rect x="${4 + x * 3}" y="${4 + y * 3}" width="3.1" height="3.1" fill="${{ W: '#fff', R: '#b3362b', K: '#1e1a15', O: '#e8a33a' }[c]}"/>` : '')).join('')).join('')}</g>` },
-        { id: 'feed', label: 'feed', tile: '#eef3e6', icon: `<path d="M9 9 h14 l2 18 a2 2 0 0 1 -2 2 h-14 a2 2 0 0 1 -2 -2 z" fill="#e9d6b0" ${ln}/><path d="M9 9 l-2 -4 h18 l-2 4" fill="#d9c39a" ${ln}/><path d="M9 13 h14" stroke="${I}" stroke-width="1" opacity=".4"/><path d="M13 18 c0 -2 6 -2 6 0 c0 2 -6 2 -6 0 z" fill="#b3362b"/><path d="M19 18 l3 -1.5 v3 z" fill="#b3362b"/><circle cx="15" cy="18" r=".8" fill="#fff"/><circle cx="25" cy="6" r="1.1" fill="#c79a5b"/><circle cx="28" cy="9" r="1" fill="#c79a5b"/>` },
-        { id: 'stickers', label: 'stickers', tile: '#fff', icon: `<path d="M8 6 h16 a2 2 0 0 1 2 2 v10 l-6 6 h-12 a2 2 0 0 1 -2 -2 v-14 a2 2 0 0 1 2 -2 z" fill="#f6d55c" ${ln}/><path d="M20 24 v-5 a1 1 0 0 1 1 -1 h5" fill="#fff" ${ln}/>` },
+        { id: 'about', label: 'about', tile: '#ffd9d3', icon: px(['RRRRRRRR', 'RRRRRRRR', 'RRCRRCRR', 'RRCRRCRR', 'RRRRRRRR', 'RCRRRRCR', 'RRCCCCRR', 'RRRRRRRR']) },
+        { id: 'travel', label: 'travel', tile: '#c8d9f0', icon: px(['.DDDDDD.', '.DDDDDD.', '.DDGGDD.', '.DGDDGD.', '.DGDDGD.', '.DDGGDD.', '.DDDDDD.', '.DGGGGD.']) },
+        { id: 'reading', label: 'reading', tile: '#f1e9d6', icon: px(['...RR...', 'BB.RR.EE', 'BB.RR.EE', 'BB.RR.EE', 'BB.RR.EE', 'BB.RR.EE', 'BB.RR.EE', 'NNNNNNNN']) },
+        { id: 'writing', label: 'writing', tile: '#d9ebdd', icon: px(['WWWWWW..', 'WOOOWW.R', 'WWWWW.RR', 'WOOO.RRK', 'WWW.RRKW', 'WOO.KKWW', 'WWWWWWWW', 'WWWWWWWW']) },
+        { id: 'projects', label: 'projects', tile: '#e2e2e0', icon: px(['KKKKKKKK', 'KRKGKKKK', 'WWWWWWWW', 'WWWWWWEW', 'WWWWWEEW', 'WWWEEWWW', 'WEEWWWWW', 'WWWWWWWW']) },
+        { id: 'play', label: 'play', tile: '#f6e7b8', icon: px(['....RR..', '...WWWR.', '...WKWP.', '...WWW..', '.W.WWWW.', '.WWWWWW.', '..WWWW..', '...P.P..']) },
+        { id: 'feed', label: 'feed', tile: '#eef3e6', icon: px(['.KKKKKK.', '.TTTTTT.', '.TTTTTT.', '.TRRRTT.', '.TRRRRT.', '.TTRTTT.', '.TTTTTTN', '.TTTTTT.']) },
+        { id: 'stickers', label: 'stickers', tile: '#fff', icon: px(['YYYYYYYY', 'YYYYYYYY', 'YYYYYYYY', 'YYYYYYYY', 'YYYYYYYY', 'YYYYYFF.', 'YYYYYF..', 'YYYYY...']) },
     ];
     const dock = document.querySelector('.dock-inner');
     dock.innerHTML = APPS.map((a) => `
@@ -39,6 +41,8 @@
     let current = 'welcome';
     const rendered = new Map(); // app -> last param rendered
     function show(id, param, push = true) {
+        // Reading is its own page now: the bookshelf
+        if (id === 'reading') { location.href = `books.html${param ? '#' + encodeURIComponent(param) : ''}`; return; }
         const panel = document.getElementById(`panel-${id}`);
         if (!panel) return;
         if (current !== id) {
@@ -59,7 +63,8 @@
         }
     }
     function fromHash() {
-        const [id, param] = location.hash.slice(1).split('/');
+        let [id, param] = location.hash.slice(1).split('/');
+        if (id === 'life') id = 'about'; // life now lives on the about sheet
         show(id && document.getElementById(`panel-${id}`) ? id : 'welcome', param ? decodeURIComponent(param) : undefined, false);
     }
     addEventListener('hashchange', fromHash);

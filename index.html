@@ -14,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400;500&family=Silkscreen&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&text=鄔&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=鄔&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,6 +29,19 @@
             <feComposite in="SourceGraphic" in2="holes" operator="in" result="pitted"/>
             <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="9" result="edge"/>
             <feDisplacementMap in="pitted" in2="edge" scale="2.2"/>
+        </filter>
+        <!-- Seal paste on paper: the oil-and-cinnabar paste prints unevenly (mottled, lighter where the stone pressed less),
+             the edges of the impression are rough from the paste's fibres, and a little bleeds into the paper -->
+        <filter id="paste" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="edge"/>
+            <feDisplacementMap in="SourceGraphic" in2="edge" scale="3" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+            <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed="11" result="fibre"/>
+            <feColorMatrix in="fibre" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.55" result="mottle"/>
+            <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="3" result="press"/>
+            <feColorMatrix in="press" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.5 1.2" result="pressure"/>
+            <feComposite in="mottle" in2="pressure" operator="arithmetic" k2="1" k3="0.5" result="density"/>
+            <feComposite in="rough" in2="density" operator="in" result="printed"/>
+            <feGaussianBlur in="printed" stdDeviation="0.25"/>
         </filter>
         <!-- Wet ink for the name's strokes -->
         <filter id="sumi" x="-5%" y="-5%" width="110%" height="110%">
@@ -61,8 +75,20 @@
                         <span class="small">of data, at koalitix, in the netherlands</span>
                     </div>
                     <div class="name-row">
-                        <h1 class="hanzi" data-hanzi="邬欣汝" aria-label="邬欣汝, Natalie Voo"></h1>
-                        <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#worn)"><rect x="4" y="4" width="92" height="92" rx="4" class="seal-stone"/><text x="50" y="53" text-anchor="middle" dominant-baseline="central" class="seal-zi">鄔</text></g></svg>
+                        <div class="stamp-stage" role="img" aria-label="鄔, the seal of Natalie Voo">
+                            <svg class="impression" viewBox="-14 -14 228 228" aria-hidden="true">
+                                <defs>
+                                    <!-- 白文: the character is cut out of the inked face; a few chips where the stone has worn -->
+                                    <mask id="cut" maskUnits="userSpaceOnUse" x="-14" y="-14" width="228" height="228">
+                                        <rect x="0" y="0" width="200" height="200" fill="#fff"/>
+                                        <text class="cut-zi" x="100" y="103" text-anchor="middle" dominant-baseline="central">鄔</text>
+                                        <ellipse cx="199" cy="146" rx="3" ry="10" fill="#000"/><circle cx="198" cy="4" r="6" fill="#000"/><circle cx="3" cy="197" r="4" fill="#000"/>
+                                    </mask>
+                                </defs>
+                                <g filter="url(#paste)"><rect x="0" y="0" width="200" height="200" rx="2" class="seal-face" mask="url(#cut)"/></g>
+                            </svg>
+                            <div class="stone" aria-hidden="true"><i class="knob"></i></div>
+                        </div>
                     </div>
                     <div class="hero-wing r">
                         <span class="big">of things.</span>
@@ -77,7 +103,6 @@
         <section class="panel" id="panel-reading" aria-label="Reading"></section>
         <section class="panel" id="panel-writing" aria-label="Writing"></section>
         <section class="panel" id="panel-projects" aria-label="Projects"></section>
-        <section class="panel" id="panel-life" aria-label="Life"></section>
         <section class="panel" id="panel-play" aria-label="Play"></section>
     </main>
 
@@ -89,6 +114,7 @@
     <script src="data/about.js"></script>
     <script src="data/travel.js"></script>
     <script src="data/reading.js"></script>
+    <script src="data/reading-notes.js"></script>
     <script src="data/writing.js"></script>
     <script src="data/projects.js"></script>
     <script src="data/life.js"></script>

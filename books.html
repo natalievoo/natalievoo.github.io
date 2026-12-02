@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Natalie's Bookshelf</title>
+<meta name="description" content="Every book Natalie Voo has finished since 2025, on one endless shelf.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&text=%E9%82%AC%E6%AC%A3%E6%B1%9D&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E8%AF%BB%E4%B9%A6%E5%9B%9E%E5%85%B3%E5%85%A8%E9%83%A8%E5%B9%B4&display=swap" rel="stylesheet">
+<style>
+/* One shelf of every book I've finished. Rice paper, one ink, cobalt. No opacity fades: everything arrives through a mask, a clip or a scale. */
+:root {
+    --paper: #f1ece0;
+    --sheet: #f7f3ea;
+    --ink: #1e1a15;
+    --muted: #7c7568;
+    --seal: #1f3fb0;  /* cobalt */
+    --rule: rgb(30 26 21 / .85);
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --H: min(46vh, 31vw);
+    --serif: 'Instrument Serif', Georgia, serif;
+    --mono: 'DM Mono', ui-monospace, Menlo, monospace;
+    --brush: 'Ma Shan Zheng', 'KaiTi', serif;
+}
+@media (max-width: 767px) { :root { --H: min(60vw, 40svh); } }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { overflow: hidden; background: var(--paper); color: var(--ink); font: 400 14px/1.4 var(--mono); user-select: none; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+@media (pointer: fine) { html, body, button, a, .tape { cursor: none; } }
+
+/* Rice-paper grain over everything but the open sheet */
+.grain { position: fixed; inset: 0; z-index: 40; pointer-events: none; mix-blend-mode: multiply; opacity: .55;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.lbl { font: 500 10.5px/1 var(--mono); letter-spacing: .06em; text-transform: lowercase; white-space: nowrap; }
+.box { display: inline-flex; align-items: center; height: 23px; padding: 0 10px; border: 1px solid var(--rule); }
+
+/* Top bar */
+.top { position: fixed; inset: 0 0 auto; height: 84px; padding: 0 32px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; z-index: 30; }
+.top > :first-child { justify-self: start; }
+.top > :last-child { justify-self: end; }
+.logo { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--seal); }
+.logo .zh { font: 700 22px/1 'Noto Serif SC', serif; letter-spacing: .12em; padding-left: .12em; }
+.logo .en { font: 500 9px/1 var(--mono); letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; }
+
+/* Year tabs */
+.tabs { position: fixed; left: 50%; top: calc(50% - var(--H) / 2 - 86px); transform: translateX(-50%); display: flex; z-index: 20; }
+.tabs button { position: relative; z-index: 1; height: 23px; padding: 0 12px; border: 1px solid var(--rule); margin-left: -1px; transition: color .45s var(--ease); }
+.tabs button.on { color: var(--paper); }
+.tabs .ind { position: absolute; top: 0; left: 0; height: 23px; background: var(--seal); transition: width .6s var(--ease), transform .6s var(--ease); }
+
+/* The shelf */
+.shelf { position: fixed; left: 0; right: 0; top: calc(50% - var(--H) / 2 - 40px); height: calc(var(--H) + 80px); perspective: 2200px; perspective-origin: 50% 50%; touch-action: pan-y; z-index: 10; }
+.plank { position: absolute; left: 0; right: 0; top: calc(50% + var(--H) / 2 + 1px); height: 1px; background: var(--ink); }
+.stage { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.tape { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+.face { position: absolute; backface-visibility: hidden; border-radius: 2px; overflow: hidden; }
+.face::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--shade, 0); pointer-events: none; }
+/* Cloth spine: the book's colour, a faint weave, two bands at head and tail */
+.sp { width: var(--ws); background: var(--c);
+    background-image: linear-gradient(90deg, rgb(0 0 0 / .22), transparent 14%, rgb(255 255 255 / .1) 40%, transparent 62%, rgb(0 0 0 / .25)),
+        repeating-linear-gradient(0deg, rgb(255 255 255 / .04) 0 1px, transparent 1px 3px);
+    color: #f6f1e6; display: flex; flex-direction: column; align-items: center; padding: 7% 0 7%; }
+.sp::before { content: ''; position: absolute; left: 0; right: 0; top: 5%; height: 1.5%; border-top: 1px solid rgb(246 241 230 / .5); border-bottom: 1px solid rgb(246 241 230 / .5); }
+.sp .pic { width: 74%; aspect-ratio: 1; flex: none; margin: 4% 0 9%; background: center 30% / cover no-repeat; border-radius: 1px; box-shadow: 0 0 0 1px rgb(246 241 230 / .35); filter: saturate(.85) contrast(1.05); }
+.sp .t { flex: 1; min-height: 0; writing-mode: vertical-rl; font: calc(var(--ws) * .36)/1 var(--serif); letter-spacing: .02em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp .a { writing-mode: vertical-rl; font: 500 calc(var(--ws) * .17)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-top: 8%; opacity: .8; max-height: 26%; overflow: hidden; }
+.sp .n { margin-top: 8%; font: 500 calc(var(--ws) * .17)/1 var(--mono); padding: 3px 2px; border: 1px solid rgb(246 241 230 / .7); }
+.sp .n.gold { background: #c9a44a; color: var(--ink); border-color: #c9a44a; }
+.cv { width: var(--d); background: var(--c) center / 100% 100% no-repeat; box-shadow: 0 30px 60px -28px rgb(20 16 10 / .55); }
+.cv b { position: absolute; inset: 12%; display: grid; place-items: center; text-align: center; color: #f6f1e6; font: calc(var(--d) * .1)/1.1 var(--serif); }
+
+/* The ring that opens the book */
+.play { position: fixed; z-index: 25; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; border: 1px solid var(--seal); background: rgb(241 236 224 / .8); color: var(--seal); font: 20px/1 var(--brush); display: grid; place-items: center; transform: scale(0); }
+
+/* Caption */
+.cap { position: fixed; left: 0; right: 0; top: calc(50% + var(--H) / 2 + 30px); display: flex; flex-direction: column; align-items: center; gap: 9px; pointer-events: none; z-index: 20; }
+.mask { position: relative; overflow: hidden; width: min(92vw, 760px); text-align: center; }
+.mask > span { display: block; }
+.mask > span.out { position: absolute; left: 0; right: 0; top: 0; }
+.cap .title { font: 34px/1.1 var(--serif); letter-spacing: -.01em; }
+.cap .who { color: var(--seal); }
+.cap .when { font: 400 11px/1 var(--mono); letter-spacing: .06em; color: var(--muted); }
+
+.arrow { position: fixed; top: calc(50% + var(--H) / 2 + 36px); width: 44px; height: 44px; display: grid; place-items: center; z-index: 20; }
+.arrow.l { left: 20px; } .arrow.r { right: 20px; }
+.foot { position: fixed; left: 32px; right: 32px; bottom: 26px; display: flex; justify-content: space-between; z-index: 20; color: var(--muted); }
+.foot a { color: var(--ink); }
+
+/* Cursor */
+.cursor { position: fixed; left: 0; top: 0; width: 58px; height: 58px; margin: -29px 0 0 -29px; z-index: 100; pointer-events: none; display: none; }
+@media (pointer: fine) { .cursor { display: block; } }
+.cursor .ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--ink); transition: transform .5s var(--ease), background-color .4s var(--ease), border-color .4s var(--ease); }
+.cursor .dot { position: absolute; left: 26px; top: 26px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); transition: transform .4s var(--ease); }
+.cursor .say { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: var(--paper); font: 500 10px/1.25 var(--mono); letter-spacing: .1em; transform: scale(0); transition: transform .45s var(--ease); }
+.cursor .say i { font: 15px/1 var(--brush); font-style: normal; }
+.cursor.spine .ring { transform: scale(.72); }
+.cursor.btn .ring { transform: scale(.55); } .cursor.btn .dot { transform: scale(0); }
+.cursor.open .ring { transform: scale(1.75); background: var(--seal); border-color: var(--seal); }
+.cursor.open .dot { transform: scale(0); } .cursor.open .say { transform: scale(1); }
+.detail-on .cursor .ring { border-color: var(--ink); }
+
+/* The sheet a book opens into */
+.detail { position: fixed; inset: 0; z-index: 60; background: var(--sheet); visibility: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: 110px 6vw 56px 7vw; align-items: center; }
+.detail .close { position: absolute; left: 32px; top: 31px; }
+.detail .dlogo { position: absolute; left: 0; right: 0; top: 0; height: 84px; display: grid; place-items: center; pointer-events: none; }
+.copy { display: flex; flex-direction: column; gap: 18px; max-width: 520px; justify-self: end; width: 100%; }
+.copy .mask { width: auto; text-align: left; padding-bottom: 2px; }
+.copy .who { color: var(--seal); }
+.copy h1 { font: 400 clamp(44px, 5.4vw, 84px)/1 var(--serif); letter-spacing: -.02em; }
+.copy .meta { color: var(--muted); }
+.copy .note p { font: 400 19px/1.5 var(--serif); max-width: 42ch; }
+.copy .note p + p { margin-top: .6em; }
+.copy .note .quiet { color: var(--muted); font-style: italic; }
+.copy .tag { display: inline-block; margin-left: 6px; font: 500 9px/1 var(--mono); letter-spacing: .08em; color: var(--seal); border: 1px solid var(--seal); padding: 2px 4px; vertical-align: middle; }
+.copy .go { height: 44px; padding: 0 20px; margin-top: 10px; border-color: var(--seal); color: var(--seal); }
+.poster { height: min(100%, 74vh); aspect-ratio: 2 / 3; justify-self: start; }
+.poster svg { width: 100%; height: 100%; display: block; }
+
+@media (max-width: 767px) {
+    .top { height: 64px; padding: 0 16px; }
+    .top .count { display: none; }
+    .logo .zh { font-size: 17px; } .logo .en { font-size: 7.5px; }
+    .lbl { font-size: 9px; }
+    .tabs { top: calc(50% - var(--H) / 2 - 70px); } .tabs button { padding: 0 8px; }
+    .cap .title { font-size: 25px; }
+    .arrow.l { left: 6px; } .arrow.r { right: 6px; }
+    .foot { left: 16px; right: 16px; bottom: 18px; }
+    .detail { grid-template-columns: 1fr; overflow-y: auto; padding: 84px 22px 40px; gap: 24px; align-items: start; }
+    .detail .close { left: 16px; top: 21px; } .detail .dlogo { height: 64px; }
+    .poster { order: -1; height: 46svh; justify-self: center; }
+    .copy { justify-self: start; } .copy h1 { font-size: 42px; } .copy .note p { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+    <a class="box lbl" href="index.html">← the pond</a>
+    <div class="logo" aria-label="Natalie Voo"><span class="zh" aria-hidden="true">邬欣汝</span><span class="en">Natalie Voo</span></div>
+    <span class="lbl count" id="count"></span>
+</header>
+
+<nav class="tabs lbl" aria-label="Years" id="tabs"><span class="ind" id="ind"></span></nav>
+
+<section class="shelf" aria-label="Bookshelf" id="shelf"><div class="plank" aria-hidden="true"></div><div class="stage" id="stage"></div></section>
+
+<button class="play" id="play" aria-label="Open book">读</button>
+
+<div class="cap" aria-live="polite">
+    <div class="mask title" id="cTitle"></div>
+    <div class="mask lbl who" id="cWho"></div>
+    <div class="mask when" id="cWhen"></div>
+</div>
+
+<button class="arrow l" id="prev" aria-label="Previous book"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 1 L1 5 L5 9 M1 5 H17"/></svg></button>
+<button class="arrow r" id="next" aria-label="Next book"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M13 1 L17 5 L13 9 M17 5 H1"/></svg></button>
+
+<footer class="foot lbl"><span>scroll, drag or ← →</span><a id="gr" href="#" rel="noopener">goodreads ↗</a></footer>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Book">
+    <button class="close box lbl" id="close">close / 关</button>
+    <div class="dlogo"><div class="logo" aria-label="Natalie Voo"><span class="zh" aria-hidden="true">邬欣汝</span><span class="en">Natalie Voo</span></div></div>
+    <div class="copy">
+        <div class="mask"><span class="lbl who" id="dWho"></span></div>
+        <div class="mask"><h1 id="dTitle"></h1></div>
+        <div class="mask"><span class="lbl meta" id="dMeta"></span></div>
+        <div class="mask"><div class="note" id="dNote"></div></div>
+        <div class="mask"><a class="box lbl go" id="dGo" href="#" rel="noopener">my goodreads shelf ↗</a></div>
+    </div>
+    <div class="poster" aria-hidden="true">
+        <svg id="pSvg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid meet">
+            <defs>
+                <filter id="ink" x="-30%" y="-30%" width="160%" height="160%">
+                    <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="n"/>
+                    <feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <mask id="inkMask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="800" height="1200"><g filter="url(#ink)" id="blots"></g></mask>
+                <clipPath id="pclip"><rect id="pClipRect" width="400" height="600"/></clipPath>
+            </defs>
+            <g clip-path="url(#pclip)"><g mask="url(#inkMask)"><rect width="400" height="600" id="pBg"/><image id="pImg" width="400" height="600" preserveAspectRatio="none"/></g></g>
+        </svg>
+    </div>
+</div>
+
+<div class="cursor" id="cursor" aria-hidden="true"><span class="ring"></span><span class="dot"></span><span class="say">read<i>读</i></span></div>
+
+<script src="data/reading.js"></script>
+<script src="data/reading-notes.js"></script>
+<script>
+(() => {
+    const R = window.READING || { books: [] };
+    const NOTES = Object.fromEntries((window.READING_NOTES || []).map((n) => [n.id, n]));
+    const BOOKS = R.books.slice().sort((a, b) => a.year - b.year || (a.month || 0) - (b.month || 0) || (a.top || 9) - (b.top || 9));
+    const N = BOOKS.length;
+    if (!N) return;
+    const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const stars = (n) => (n ? '★'.repeat(n) + '☆'.repeat(5 - n) : 'not rated');
+    const surname = (a) => String(a).split(/\s+/).pop();
+    const smooth = (x) => x * x * (3 - 2 * x);
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = (id) => document.getElementById(id);
+
+    const years = [...new Set(BOOKS.map((b) => b.year))];
+    $('count').textContent = `${N} books · ${years[0]} to now`;
+    $('gr').href = $('dGo').href = R.goodreads || 'https://www.goodreads.com';
+
+    // ─── Geometry, from the real --H ───
+    let H, ws, d, gap, W, VH;
+    const stage = $('stage'), shelf = $('shelf');
+    const measure = () => {
+        const p = document.createElement('div');
+        p.style.cssText = 'position:absolute;visibility:hidden;height:var(--H)';
+        document.body.appendChild(p); H = p.getBoundingClientRect().height; p.remove();
+        ws = H * 0.15; d = H * 0.66; gap = H * 0.03; W = innerWidth; VH = innerHeight;
+        stage.style.setProperty('--ws', `${ws}px`); stage.style.setProperty('--d', `${d}px`);
+        tapes.forEach(layoutTape);
+    };
+
+    // ─── The books: copies so the wrap always happens off-screen ───
+    const COPIES = Math.max(1, Math.ceil(40 / N));
+    const L = N * COPIES;
+    const tapes = [];
+    for (let v = 0; v < L; v++) {
+        const i = v % N, b = BOOKS[i];
+        const el = document.createElement('div');
+        el.className = 'tape';
+        const tag = b.top ? `<span class="n gold">№${b.top}</span>` : `<span class="n">${MONTHS[(b.month || 1) - 1].slice(0, 3)}</span>`;
+        el.innerHTML = `<div class="face sp" style="--c:${esc(b.spine || '#4a4a4a')}">${b.cover ? `<span class="pic" style="background-image:url('${esc(b.cover)}')"></span>` : ''}<span class="t">${esc(b.title)}</span><span class="a">${esc(surname(b.author))}</span>${tag}</div>`
+            + `<div class="face cv" style="--c:${esc(b.spine || '#4a4a4a')};${b.cover ? `background-image:url('${esc(b.cover)}')` : ''}">${b.cover ? '' : `<b>${esc(b.title)}</b>`}</div>`;
+        const t = { v, i, el, sp: el.firstChild, cv: el.lastChild, h: 0.86 + (hash(b.title) % 15) / 100, lift: 0, liftT: 0 };
+        stage.appendChild(el); tapes.push(t);
+    }
+    function layoutTape(t) {
+        const h = H * t.h;
+        t.sp.style.cssText += `;height:${h}px;top:${-h / 2}px;left:${-ws / 2}px;transform:translateZ(${d / 2}px)`;
+        t.cv.style.cssText += `;height:${h}px;top:${-h / 2}px;left:${-d / 2}px;transform:rotateY(90deg) translateZ(${ws / 2}px)`;
+    }
+    // Each book takes its height from its own cover, so no cover is ever cropped. A cover that won't load shows its title.
+    const RATIO = {}, NATW = {};
+    BOOKS.forEach((b, i) => {
+        if (!b.cover) return;
+        const img = new Image();
+        img.onload = () => {
+            RATIO[b.id] = img.naturalHeight / img.naturalWidth; NATW[b.id] = img.naturalWidth;
+            const h = Math.min(1.05, Math.max(0.78, (d / H) * RATIO[b.id]));
+            tapes.filter((t) => t.i === i).forEach((t) => { t.h = h; layoutTape(t); });
+        };
+        img.onerror = () => {
+            tapes.filter((t) => t.i === i).forEach((t) => {
+                t.cv.style.backgroundImage = 'none'; t.cv.innerHTML = `<b>${esc(b.title)}</b>`;
+                t.sp.querySelector('.pic')?.remove();
+            });
+            b.cover = '';
+        };
+        img.src = b.cover;
+    });
+
+    // ─── Year tabs ───
+    const tabs = $('tabs'), ind = $('ind');
+    const tabBtns = [['all', -1], ...years.map((y) => [String(y), y])].map(([label, y]) => {
+        const bt = document.createElement('button'); bt.textContent = label; bt.dataset.y = y;
+        bt.addEventListener('click', () => { const i = y < 0 ? 0 : BOOKS.findIndex((b) => b.year === y); goTo(i); });
+        tabs.appendChild(bt); return bt;
+    });
+    const setTab = (y) => tabBtns.forEach((bt) => { const on = +bt.dataset.y === y; bt.classList.toggle('on', on); if (on) { ind.style.width = `${bt.offsetWidth}px`; ind.style.transform = `translateX(${bt.offsetLeft}px)`; } });
+
+    // ─── State ───
+    const fromHash = BOOKS.findIndex((b) => b.id === decodeURIComponent(location.hash.slice(1)));
+    const start = fromHash >= 0 ? fromHash : N - 1;  // a linked book, or the newest
+    let s = start + N * Math.floor(COPIES / 2), T = s, hover = -1, active = -1;
+    let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my, tiltX = 0, tiltY = 0, onCover = false, isOpen = false, dragging = false;
+    const mod = (a, n) => ((a % n) + n) % n;
+    const rel = (v) => mod(v - s + L / 2, L) - L / 2;
+    const B = (r) => (Math.abs(r) < 1 ? (r + Math.sin(Math.PI * r) / Math.PI) / 2 : Math.sign(r) * 0.5);
+    const F = (r) => r * (ws + gap) + (d - ws + 1.6 * gap) * B(r);
+    const goTo = (i) => { const cur = mod(Math.round(T), N); let diff = mod(i - cur, N); if (diff > N / 2) diff -= N; T = Math.round(T) + diff; };
+
+    // Which book is under the pointer, from the same positions the loop draws (3D hit-testing is unreliable)
+    const shelfMid = () => shelf.getBoundingClientRect().top + shelf.offsetHeight / 2;
+    function tapeAt(x, y) {
+        if (Math.abs(y - shelfMid()) > 0.55 * H) return null;
+        let best = null, bd = Infinity;
+        for (const t of tapes) {
+            if (!t.vis) continue;
+            const r = rel(t.v), o = smooth(Math.max(0, 1 - Math.abs(r)));
+            const half = (ws + (d - ws) * o) / 2 + gap / 2, dist = Math.abs(F(r) - (x - W / 2));
+            if (dist <= half && dist < bd) { bd = dist; best = t; }
+        }
+        return best;
+    }
+    shelf.addEventListener('click', (e) => {
+        if (suppress) { suppress = false; return; }
+        if (isOpen) return;
+        const t = tapeAt(e.clientX, e.clientY); if (!t) return;
+        const r = rel(t.v);
+        if (Math.abs(r) < 0.5) openDetail(); else T = Math.round(T + r);
+    });
+
+    // ─── Caption: each line slides through its mask ───
+    function swap(mask, html, dir) {
+        if (RM) { mask.innerHTML = `<span>${html}</span>`; return; }
+        const nu = document.createElement('span'); nu.innerHTML = html;
+        mask.querySelectorAll('span:not(.out)').forEach((old) => {
+            old.classList.add('out');
+            const from = getComputedStyle(old).transform;
+            old.animate([{ transform: from === 'none' ? 'translateY(0)' : from }, { transform: `translateY(${-dir * 105}%)` }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }).onfinish = () => old.remove();
+        });
+        mask.appendChild(nu);
+        nu.animate([{ transform: `translateY(${dir * 105}%)` }, { transform: 'translateY(0)' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+    }
+    const when = (b) => [`finished ${MONTHS[(b.month || 1) - 1]} ${b.year}`, stars(b.stars), b.top ? `№${b.top} of ${b.year}` : b.pick ? 'book of the month' : ''].filter(Boolean).join(' · ');
+    function setActive(i, dir) {
+        active = i; const b = BOOKS[i];
+        swap($('cTitle'), esc(b.title), dir); swap($('cWho'), esc(b.author), dir); swap($('cWhen'), esc(when(b)), dir);
+        setTab(b.year);
+    }
+
+    // ─── Inputs ───
+    $('prev').onclick = () => { if (!isOpen) T = Math.round(T) - 1; };
+    $('next').onclick = () => { if (!isOpen) T = Math.round(T) + 1; };
+    $('play').onclick = () => openDetail();
+    $('close').onclick = () => closeDetail();
+    addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) closeDetail();
+        if (isOpen) return;
+        if (e.key === 'ArrowLeft') T = Math.round(T) - 1;
+        if (e.key === 'ArrowRight') T = Math.round(T) + 1;
+        if (e.key === 'Enter' && (document.activeElement === document.body || !document.activeElement)) openDetail();
+    });
+    let wheelT;
+    addEventListener('wheel', (e) => {
+        if (isOpen) return;
+        const dl = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        T += dl / (ws + gap) * 0.5;
+        clearTimeout(wheelT); wheelT = setTimeout(() => { T = Math.round(T); }, 160);
+    }, { passive: true });
+    let downX = 0, T0 = 0, down = false, suppress = false;
+    shelf.addEventListener('pointerdown', (e) => { if (isOpen) return; down = true; dragging = false; downX = e.clientX; T0 = T; });
+    addEventListener('pointermove', (e) => {
+        mx = e.clientX; my = e.clientY;
+        if (!down) return;
+        const dx = e.clientX - downX;
+        if (!dragging && Math.abs(dx) > 5) dragging = true;
+        if (dragging) T = T0 - dx / (ws + gap);
+    });
+    addEventListener('pointerup', () => { if (dragging) { T = Math.round(T); suppress = true; setTimeout(() => { suppress = false; }, 0); } down = false; dragging = false; });
+
+    // ─── Cursor states ───
+    const cursor = $('cursor');
+    const setCursor = () => {
+        const el = document.elementFromPoint(mx, my);
+        const overBtn = !!el?.closest('button, a') && !el.closest('.shelf');
+        const overSpine = !isOpen && hover >= 0 && Math.abs(rel(hover)) > 0.5;
+        cursor.classList.toggle('open', !isOpen && onCover);
+        cursor.classList.toggle('spine', !onCover && overSpine);
+        cursor.classList.toggle('btn', !onCover && !overSpine && overBtn);
+    };
+
+    // ─── One loop drives everything ───
+    const play = $('play');
+    let last = performance.now();
+    function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const k = RM ? 1e3 : dragging ? 18 : 5.2;
+        s += (T - s) * (1 - Math.exp(-k * dt));
+        if (Math.abs(T - s) < 1e-4) s = T;
+        if (Math.abs(s) > L * 4) { const sh = Math.round(s / L) * L; s -= sh; T -= sh; }
+        const a = mod(Math.round(s), N);
+        if (a !== active) setActive(a, Math.sign(T - s) || 1);
+
+        const shelfCy = shelfMid();
+        const ht = isOpen ? null : tapeAt(mx, my); hover = ht ? ht.v : -1;
+        onCover = !isOpen && Math.abs(mx - W / 2) < 0.55 * d && Math.abs(my - shelfCy) < 0.55 * H && Math.abs(T - s) < 0.3;
+        const tyT = onCover ? (mx - W / 2) / (0.55 * d) * 9 : (mx - W / 2) / W * 5;
+        const txT = onCover ? -(my - shelfCy) / (H / 2) * 6 : 0;
+        const e7 = 1 - Math.exp(-7 * dt);
+        tiltY += (tyT - tiltY) * e7; tiltX += (txT - tiltX) * e7;
+
+        const e12 = RM ? 1 : 1 - Math.exp(-12 * dt);
+        for (const t of tapes) {
+            const r = rel(t.v), x = F(r);
+            if (Math.abs(x) > W / 2 + 1.5 * d) { if (t.vis !== false) { t.el.style.visibility = 'hidden'; t.vis = false; } continue; }
+            if (t.vis !== true) { t.el.style.visibility = ''; t.vis = true; }
+            t.liftT = hover === t.v && Math.abs(r) > 0.5 && !isOpen ? 1 : 0;
+            t.lift += (t.liftT - t.lift) * e12;
+            const o = smooth(Math.max(0, 1 - Math.abs(r)));
+            const base = (H - H * t.h) / 2;  // every book stands on the plank
+            const y = base * (1 - o) - o * 0.025 * H - t.lift * 0.045 * H;
+            t.el.style.transform = `translate3d(${x}px,${y}px,${o * 0.2 * H}px) rotateZ(${-3.5 * o}deg) rotateX(${tiltX * o}deg) rotateY(${-90 * o + tiltY * o}deg)`;
+            t.el.style.zIndex = Math.round(100 - Math.abs(r) * 4);
+            t.sp.style.setProperty('--shade', (o * 0.55).toFixed(3));
+            t.cv.style.setProperty('--shade', ((1 - o) * 0.5).toFixed(3));
+        }
+
+        const ps = isOpen ? 0 : smooth(Math.max(0, 1 - Math.abs(T - s) * 3));
+        play.style.left = `${W / 2 - 0.5 * d - 6}px`; play.style.top = `${shelfCy + 0.36 * H}px`;
+        play.style.transform = `scale(${ps})`;
+
+        const ec = 1 - Math.exp(-16 * dt);
+        cx += (mx - cx) * ec; cy += (my - cy) * ec;
+        cursor.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+        setCursor();
+        requestAnimationFrame(frame);
+    }
+
+    // ─── Opening a book: a sheet of paper grows out of the cover, the cover bleeds in as ink ───
+    const detail = $('detail');
+    const BLOTS = [[150, 330, 0], [340, 600, 120], [250, 120, 220], [90, 760, 300], [400, 250, 360], [260, 860, 420], [230, 470, 180]].map(([x, y, dl]) => [x * 400 / 474, y * 600 / 900, dl]);
+    const blots = $('blots');
+    blots.innerHTML = BLOTS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0" fill="#fff"/>`).join('');
+    const circles = [...blots.children];
+    const coverEl = () => tapes.filter((t) => t.vis).sort((a, b) => Math.abs(rel(a.v)) - Math.abs(rel(b.v)))[0].cv;
+    const insetOf = (r) => `inset(${r.top}px ${W - r.right}px ${VH - r.bottom}px ${r.left}px round 3px)`;
+    let inkRaf;
+    function openDetail() {
+        if (isOpen) return;
+        T = Math.round(T); s = T;
+        const b = BOOKS[mod(Math.round(s), N)], note = NOTES[b.id];
+        $('dWho').textContent = b.author;
+        $('dTitle').textContent = b.title;
+        $('dMeta').textContent = when(b);
+        const text = b.longReview || note?.text || b.review || '';
+        $('dNote').innerHTML = text ? String(text).split(/\n\s*\n/).filter(Boolean).map((p, i, all) => `<p>${esc(p)}${i === all.length - 1 && (note?.sample || b.sample) ? '<span class="tag">sample</span>' : ''}</p>`).join('') : '<p class="quiet">No thoughts written down yet.</p>';
+        $('pBg').setAttribute('fill', b.spine || '#4a4a4a');
+        const ph = Math.round(400 * (RATIO[b.id] || 1.5));
+        $('pSvg').setAttribute('viewBox', `0 0 400 ${ph}`);
+        ['pBg', 'pImg', 'pClipRect'].forEach((id) => $(id).setAttribute('height', ph));
+        const poster = document.querySelector('.poster');
+        poster.style.aspectRatio = `400 / ${ph}`;
+        // A small cover is shown no bigger than it stays sharp (Goodreads only has ~260px for some books)
+        poster.style.maxHeight = NATW[b.id] ? `${Math.round(NATW[b.id] * 1.5 * (RATIO[b.id] || 1.5))}px` : '';
+        b.cover ? $('pImg').setAttribute('href', b.cover) : $('pImg').removeAttribute('href');
+        circles.forEach((c) => c.setAttribute('r', 0));
+        const rect = coverEl().getBoundingClientRect();
+        isOpen = true; document.body.classList.add('detail-on');
+        detail.getAnimations().forEach((an) => an.cancel());
+        detail.style.visibility = 'visible';
+        detail.style.transformOrigin = `${(rect.left + rect.right) / 2}px ${(rect.top + rect.bottom) / 2}px`;
+        const dur = RM ? 1 : 1050;
+        detail.animate([{ clipPath: insetOf(rect), transform: 'rotate(-3.5deg)' }, { clipPath: 'inset(0 0 0 0 round 0)', transform: 'rotate(0)' }], { duration: dur, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both' });
+        detail.querySelectorAll('.copy .mask > *').forEach((el, i) => el.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }], { duration: RM ? 1 : 900, delay: RM ? 0 : 620 + i * 75, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }));
+        const t0 = performance.now() + (RM ? -5000 : 520);
+        cancelAnimationFrame(inkRaf);
+        const ink = (now) => {
+            circles.forEach((c, i) => { const p = Math.min(1, Math.max(0, (now - t0 - BLOTS[i][2]) / 1250)); c.setAttribute('r', 720 * (1 - (1 - p) ** 3)); });
+            if (now - t0 < 2400) inkRaf = requestAnimationFrame(ink);
+        };
+        inkRaf = requestAnimationFrame(ink);
+        $('close').focus({ preventScroll: true });
+    }
+    function closeDetail() {
+        if (!isOpen) return;
+        const rect = coverEl().getBoundingClientRect();
+        const an = detail.animate([{ clipPath: 'inset(0 0 0 0 round 0)', transform: 'rotate(0)' }, { clipPath: insetOf(rect), transform: 'rotate(-3.5deg)' }], { duration: RM ? 1 : 850, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both' });
+        an.onfinish = () => { detail.style.visibility = 'hidden'; detail.getAnimations().forEach((x) => x.cancel()); detail.querySelectorAll('.copy .mask > *').forEach((el) => el.getAnimations().forEach((x) => x.cancel())); isOpen = false; document.body.classList.remove('detail-on'); };
+    }
+
+    addEventListener('resize', measure);
+    measure();
+    requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
