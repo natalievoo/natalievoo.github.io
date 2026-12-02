@@ -14,6 +14,23 @@ window.APPS_RENDER = (() => {
     const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
     const shortDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toLowerCase();
 
+    const RECORD = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#26201f"/><g fill="none" stroke="#f4efe4" stroke-width=".6" opacity=".22"><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="33"/><circle cx="50" cy="50" r="28"/><circle cx="50" cy="50" r="23"/></g><path d="M18 36 A35 35 0 0 1 36 18" stroke="#f4efe4" stroke-width="1.6" opacity=".3" fill="none" stroke-linecap="round"/><circle cx="50" cy="50" r="15" fill="#b3362b"/><text x="50" y="51" text-anchor="middle" dominant-baseline="central" font-family="Ma Shan Zheng, KaiTi, serif" font-size="13" fill="#f4efe4">乐</text><circle cx="50" cy="50" r="1.6" fill="#f4efe4"/></svg>`;
+    // Life, so far: the second half of the About sheet
+    const lifeBody = () => {
+            const L = window.LIFE || {}, M = L.music || {};
+            const tl = (L.timeline || []).slice().sort((a, b) => a.year - b.year);
+            // Progress is a brush stroke: as long as the share of the goal done
+            const brush = (s) => { if (!s.goal) return ''; const p = Math.max(0, Math.min(100, (s.value / s.goal) * 100)); return `<svg class="brush" viewBox="0 0 200 16" preserveAspectRatio="none" role="img" aria-label="${Math.round(p)}% of ${s.goal}"><path class="bt" d="M4 8 H196"/>${p > 0 ? `<path class="bi" d="M4 8 H196" pathLength="100" style="stroke-dasharray:${p.toFixed(1)} 100"/>` : ''}</svg>`; };
+            return `<div class="life-part"><h3>Life, so far</h3>
+                <div class="handscroll" tabindex="0" aria-label="Timeline, scrolls sideways"><div class="track">${tl.map((m, i) => `<div class="ev ${i % 2 ? 'below' : 'above'}"><div class="ev-mid"><i></i><span>${esc(m.year)}</span></div><div class="ev-body"><b>${esc(m.title)}</b>${m.place ? `<span class="pl">${esc(m.place)}</span>` : ''}${sample(m)}<p>${esc(m.text)}${/chicken/i.test(m.text) ? ` ${go('play', undefined, 'play it →')}` : ''}</p></div></div>`).join('')}</div></div>
+                <h3>2026 in numbers <span class="dated">${L.statsUpdated ? date(L.statsUpdated) : ''}</span></h3>
+                <div class="numbers">${(L.stats2026 || []).map((s) => `<div class="num"><span class="lbl">${esc(s.label)}${s.goal ? ` · of ${s.goal}` : ''}${sample(s)}</span><b>${Number(s.value).toLocaleString('en-GB')}${s.unit ? `<small>${esc(s.unit)}</small>` : ''}</b>${brush(s)}</div>`).join('')}</div>
+                <div class="life-two">
+                    <section><h3>to do</h3><ul class="todo">${(L.goals || []).map((g) => `<li class="${g.done ? 'done' : ''}"><span>${esc(g.text)}</span>${sample(g)}</li>`).join('')}</ul></section>
+                    <section><h3>music</h3><div class="music"><div class="record">${RECORD}</div><div class="music-notes"><p><span class="k">I play</span>${(M.instruments || []).map(esc).join(', ')}${sample(M)}</p><p><span class="k">I dance</span>${(M.dance || []).map(esc).join(', ')}</p><p><a href="${esc(M.spotify || '#')}" rel="noopener">my spotify ↗</a></p></div></div></section>
+                </div></div>`;
+    };
+
     // ─── about: a letter, with notes in the margin ───
     const about = {
         render(root) {
@@ -29,6 +46,7 @@ window.APPS_RENDER = (() => {
                         <span class="k">a secret <small>hold to read</small></span>
                         <p class="ink"><span class="cipher" aria-hidden="true"></span><span class="plain">${esc(A.secret || '')}${A.secretSample ? ' <span class="sample">sample</span>' : ''}</span></p>
                     </div>
+                    ${lifeBody()}
                 </div>
                 <aside class="margin">
                     <div class="prints-row">${prints}</div>
@@ -114,46 +132,138 @@ window.APPS_RENDER = (() => {
         },
     };
 
-    // ─── reading: a bookshelf, one shelf a year ───
+    // ─── reading: the reading room. One lit scene: pine walls, a window up high, a ledge of covers, floating shelves, a stove, a chair, a notebook ───
+    // The stove: a black wood-burner on a slate plate, flames behind the glass, a flue to the ceiling, logs beside it
+    const FIRE = `<svg class="fire" viewBox="0 0 420 340" aria-hidden="true">
+        <defs><radialGradient id="glow" cx=".5" cy=".85" r=".65"><stop offset="0" stop-color="#ffb347" stop-opacity=".9"/><stop offset=".5" stop-color="#ff7a1a" stop-opacity=".3"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2725"/><stop offset=".5" stop-color="#1a1816"/><stop offset="1" stop-color="#2e2b28"/></linearGradient></defs>
+        <rect x="236" y="0" width="34" height="96" fill="url(#steel)"/><rect x="230" y="92" width="46" height="8" rx="2" fill="#2a2725"/>
+        <rect x="100" y="300" width="300" height="12" rx="2" fill="#4a4846"/><rect x="100" y="310" width="300" height="4" fill="#2f2d2b"/>
+        <path d="M146 284 v18 M274 284 v18" stroke="#1c1a18" stroke-width="10" stroke-linecap="round"/>
+        <rect x="124" y="98" width="172" height="190" rx="10" fill="url(#steel)"/><rect x="124" y="98" width="172" height="190" rx="10" fill="none" stroke="#3a3734" stroke-width="1.5"/>
+        <rect x="146" y="122" width="128" height="124" rx="6" fill="#0a0807"/>
+        <ellipse class="fire-glow" cx="210" cy="240" rx="80" ry="60" fill="url(#glow)"/>
+        <g class="logs" stroke="#2a1a10" stroke-width="1"><rect x="158" y="222" width="104" height="14" rx="7" fill="#5a3a22" transform="rotate(-5 210 229)"/><rect x="164" y="230" width="94" height="14" rx="7" fill="#6b4529" transform="rotate(5 211 237)"/></g>
+        <g class="flames">
+            <path class="f1" d="M210 238 C 178 206 186 172 204 142 C 206 168 226 176 220 196 C 238 182 248 212 230 238 Z" fill="#ff8a2a"/>
+            <path class="f2" d="M212 238 C 192 214 198 190 208 174 C 212 190 226 194 222 206 C 232 198 236 222 224 238 Z" fill="#ffc45c"/>
+            <path class="f3" d="M184 238 C 172 222 176 208 186 198 C 188 212 198 212 196 222 C 202 216 206 230 198 238 Z" fill="#ff9d3a"/>
+            <path class="f4" d="M240 238 C 232 226 236 214 244 206 C 244 218 254 218 251 227 C 256 222 258 232 252 238 Z" fill="#ffd27a"/>
+        </g>
+        <rect x="146" y="122" width="128" height="124" rx="6" fill="none" stroke="#3a3734" stroke-width="2"/><rect x="150" y="126" width="120" height="116" rx="4" fill="#ffffff0a"/>
+        <rect x="278" y="176" width="6" height="30" rx="3" fill="#8a8580"/>
+        <g fill="#c9a06a" stroke="#5a3a22" stroke-width="1.2"><circle cx="338" cy="286" r="12"/><circle cx="364" cy="286" r="12"/><circle cx="351" cy="264" r="12"/><circle cx="338" cy="286" r="5" fill="#8a5e33"/><circle cx="364" cy="286" r="5" fill="#8a5e33"/><circle cx="351" cy="264" r="5" fill="#8a5e33"/></g>
+    </svg>`;
+    // The window onto a Lapland night: aurora, snow, a moon, a hill
+    const WINDOW = `<div class="window" aria-hidden="true"><div class="sky"><span class="aurora"></span><span class="aurora two"></span><span class="moon"></span>${Array.from({ length: 26 }, (_, i) => `<i class="flake" style="left:${(i * 37) % 100}%;animation-delay:-${(i * 1.7) % 9}s;animation-duration:${7 + (i % 4) * 1.5}s;transform:scale(${.6 + (i % 3) * .3})"></i>`).join('')}<span class="hill"></span></div><span class="bar v"></span></div><div class="sill"></div>`;
+    // A round wool armchair on oak legs, a plaid thrown over one side
+    const CHAIR = `<svg class="chair" viewBox="0 0 260 230" aria-hidden="true">
+        <defs><linearGradient id="wool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ddd6ca"/><stop offset="1" stop-color="#bfb5a4"/></linearGradient><linearGradient id="wool2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc6b7"/><stop offset="1" stop-color="#a99d8a"/></linearGradient></defs>
+        <path d="M34 126 V96 a96 70 0 0 1 192 0 v30 Z" fill="url(#wool)"/>
+        <path d="M34 126 h192 v44 a14 14 0 0 1 -14 14 H48 a14 14 0 0 1 -14 -14 Z" fill="url(#wool2)"/>
+        <path d="M52 128 h156 v26 a8 8 0 0 1 -8 8 H60 a8 8 0 0 1 -8 -8 Z" fill="#e6dfd3"/>
+        <path d="M60 184 l-10 40 M200 184 l10 40 M86 184 l-4 40 M174 184 l4 40" stroke="#a97a4b" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M176 74 c24 6 40 26 44 52 l-6 52 c-14 -8 -30 -8 -46 -2 c10 -30 10 -70 8 -102 Z" fill="#b3362b"/>
+        <path d="M181 84 l34 10 M179 100 l38 10 M177 116 l40 10 M175 132 l40 12 M173 150 l38 12" stroke="#f4efe4" stroke-width="1.4" opacity=".55"/>
+        <path d="M186 78 l-4 98 M198 82 l-2 96 M210 90 l-2 88" stroke="#f4efe4" stroke-width="1.4" opacity=".4"/>
+    </svg>`;
+    // A Dala horse, the one Swedish thing every cottage has, in her red
+    const DALA = `<svg class="dala" viewBox="0 0 120 110" aria-hidden="true"><path d="M20 104 l6 -44 c-8 -2 -12 -10 -10 -20 c2 -10 10 -14 18 -14 l34 2 c8 0 14 -4 18 -10 l8 -12 c6 2 8 8 10 16 c4 2 6 6 4 12 l-4 10 l-2 16 l6 44 h-12 l-8 -40 h-28 l-6 40 h-12 l0 -38 h-6 l-6 38 Z" fill="#b3362b"/><path d="M38 60 c10 -4 24 -6 34 -4" fill="none" stroke="#f4efe4" stroke-width="2.2" stroke-linecap="round"/><path d="M44 48 c6 -6 14 -8 22 -6 M70 44 c4 -2 8 -2 12 0" fill="none" stroke="#3f6b4a" stroke-width="2" stroke-linecap="round"/><path d="M56 70 c6 6 8 12 6 18 M72 68 c4 6 6 12 4 18" fill="none" stroke="#f4efe4" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle cx="92" cy="22" r="2" fill="#1e1a15"/><path d="M98 10 l6 -8 M90 8 l2 -8" stroke="#b3362b" stroke-width="5" stroke-linecap="round"/></svg>`;
+    // A row of cross-stitched hearts for the sampler on the wall
+    const HEARTS = (() => { const rows = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...']; const heart = (c) => `<svg viewBox="0 0 7 6" shape-rendering="crispEdges">${rows.map((r, y) => [...r].map((ch, x) => (ch === 'X' ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>` : '')).join('')).join('')}</svg>`; return Array.from({ length: 9 }, (_, i) => heart(i % 2 ? '#3f6b4a' : '#b3362b')).join(''); })();
+    const paras = (t) => String(t || '').split(/\n\s*\n/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
     const reading = {
         render(root, param) {
             const R = window.READING || { books: [] };
-            if (param) return this.spread(root, R, param);
+            const NOTES = Object.fromEntries((window.READING_NOTES || []).map((n) => [n.id, n]));
+            if (param) return this.spread(root, R, NOTES, param);
             const books = R.books.slice();
+            const byId = Object.fromEntries(books.map((b) => [b.id, b]));
             const favs = books.filter((b) => b.favourite);
             const years = [...new Set(books.map((b) => b.year))].sort((a, b) => b - a);
+            const now = new Date();
             const avg = (arr) => (arr.length ? (arr.reduce((n, b) => n + (b.stars || 0), 0) / arr.length).toFixed(1) : '–');
-            // A spine's height and width come from the book, so no two shelves look alike
-            const spine = (b) => {
-                const h = Math.round(148 + (b.stars || 3) * 9 + (hash(b.title) % 24));
-                const w = Math.round(Math.max(34, Math.min(54, 24 + b.title.length * 1.1)));
-                const lean = hash(b.author + b.title) % 6 === 0 ? -6 : 0;
-                const inner = `<span class="sp-title">${esc(b.title)}</span><span class="sp-author">${esc(b.author)}</span><span class="sp-tag${b.pick ? ' pick' : ''}">${MONTHS[(b.month || 1) - 1].slice(0, 3).toLowerCase()}</span>`;
-                const attrs = `style="--h:${h}px;--w:${w}px;--c:${esc(b.spine || '#4a4a4a')};--lean:${lean}deg" data-book="${esc(b.id)}"`;
-                return b.longReview ? go('reading', b.id, inner, 'spine', attrs) : `<div class="spine" ${attrs} tabindex="0">${inner}</div>`;
+            const opens = (b) => !!(b.longReview || NOTES[b.id]);
+            // Spines are sized so a whole year shares one shelf; heights vary with the rating and the title
+            const spine = (b, w) => {
+                const h = Math.round(104 + (b.stars || 3) * 7 + (hash(b.title) % 18));
+                const wi = Math.max(20, w - 2 + (hash(b.title) % 5));
+                const lean = w >= 34 && hash(b.author + b.title) % 6 === 0 ? -3 : 0;
+                const tag = b.top ? `<span class="sp-tag top">№${b.top}</span>` : `<span class="sp-tag${b.pick ? ' pick' : ''}">${MONTHS[(b.month || 1) - 1].slice(0, 3).toLowerCase()}</span>`;
+                const inner = `<span class="sp-title">${esc(b.title)}</span><span class="sp-author">${esc(b.author)}</span>${tag}`;
+                const attrs = `style="--h:${h}px;--w:${wi}px;--c:${esc(b.spine || '#4a4a4a')};--lean:${lean}deg" data-book="${esc(b.id)}"`;
+                const cls = `spine${w < 30 ? ' slim' : ''}`;
+                return opens(b) ? go('reading', b.id, inner, cls, attrs) : `<div class="${cls}" ${attrs} tabindex="0">${inner}</div>`;
             };
-            const shelf = (list, label, note) => `<div class="shelf"><div class="books">${list.map(spine).join('') || '<p class="quiet empty">nothing here yet</p>'}</div><span class="plate">${label}</span><span class="plate r">${note}</span></div>`;
-            root.innerHTML = sheet('reading', 'On the shelf', `${books.length} books · ${years.length} ${years.length === 1 ? 'year' : 'years'} · <a href="${esc(R.goodreads || '#')}" rel="noopener">all of it on goodreads ↗</a>`, `
-                ${shelf(favs, 'the ones I keep', `${favs.length} favourites`)}
-                ${years.map((y) => { const inY = books.filter((b) => b.year === y).sort((a, b) => a.month - b.month); return shelf(inY, String(y), `${inY.length} ${inY.length === 1 ? 'book' : 'books'} · ★ ${avg(inY)}`); }).join('')}
-                <div class="bookcard" hidden></div>`);
-            // A library card follows the pointer over a spine
+            // One shelf a year when the spines can still be read; on a narrow screen a year wraps onto more shelves
+            const pad = (lo, share, hi) => Math.max(lo, Math.min(hi, innerWidth * share));
+            const avail = Math.min(1120, innerWidth - 2 * pad(16, .05, 48)) - 2 * pad(18, .03, 40) - 2 * 18 - 40;
+            const layout = (list) => {
+                const n = list.length, gap = 3;
+                let w = Math.floor((avail - gap * (n - 1)) / n);
+                if (w >= 22) return { w: Math.min(40, w), rows: [list] };
+                w = 26; const per = Math.max(1, Math.floor((avail + gap) / (w + gap))); const rows = [];
+                for (let i = 0; i < n; i += per) rows.push(list.slice(i, i + per));
+                return { w, rows };
+            };
+            const shelf = (list, label, note) => { if (!list.length) return ''; const { w, rows } = layout(list); return rows.map((row, i, all) => `<div class="shelf${i < all.length - 1 ? ' cont' : ''}"><div class="books">${row.map((b) => spine(b, w)).join('')}</div><div class="plates">${i === 0 ? `<span class="plate brass">${label}</span>` : '<span></span>'}${i === all.length - 1 ? `<span class="plate r">${note}</span>` : ''}</div></div>`).join(''); };
+            const yearNote = (inY) => { const bits = [`${inY.length} ${inY.length === 1 ? 'book' : 'books'}`, `★ ${avg(inY)}`]; if (inY.some((b) => b.top)) bits.push('top five in gold'); else if (inY.some((b) => b.pick)) bits.push('a red tag a month'); return bits.join(' · '); };
+            // A small cover, used on the ledge, the floating shelf and in the notebook
+            const cov = (b) => `<span class="cov" style="--c:${esc(b.spine || '#4a4a4a')}">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : `<b>${esc(b.title)}</b>`}</span>`;
+            const slot = (b, label, cls = '', style = '') => (opens(b) ? go('reading', b.id, `${cov(b)}<span class="slot-m">${label}</span>`, `slot ${cls}`, `data-book="${esc(b.id)}" ${style}`)
+                : `<div class="slot ${cls}" data-book="${esc(b.id)}" tabindex="0" ${style}>${cov(b)}<span class="slot-m">${label}</span></div>`);
+            // The five: number one large with the note beside it, two to five in a row beneath
+            const noteOf = (b) => (NOTES[b.id] ? paras(NOTES[b.id].text.split(/\n\s*\n/)[0]) : '');
+            const fives = years.filter((y) => books.some((b) => b.year === y && b.top)).map((y) => { const five = books.filter((b) => b.year === y && b.top).sort((a, b) => a.top - b.top); const [one, ...rest] = five; return `<section class="five-sec">
+                <h3>The five of ${y}<span class="dated">the ones I'd press into your hands</span></h3>
+                <div class="one">${slot(one, `№1`, 'big')}<div class="one-meta"><b>${esc(one.title)}</b><span class="m">${esc(one.author)}${one.stars ? ` · ${stars(one.stars)}` : ''}</span>${noteOf(one) || '<p class="quiet">a few words to come</p>'}</div></div>
+                <div class="rest">${rest.map((b) => `<div class="rest-item">${slot(b, `№${b.top}`)}<b>${esc(b.title)}</b><span class="m">${esc(b.author)}</span>${noteOf(b)}</div>`).join('')}</div>
+            </section>`; }).join('');
+            // A book a month: a calendar of covers, the months to come left faint
+            const calendars = years.filter((y) => books.some((b) => b.year === y && b.pick)).map((y) => `<section class="cal-sec"><h3>${y}, a book a month<span class="dated">the one I'd keep from each month</span></h3>
+                <div class="calendar">${MONTHS.map((m, i) => { const b = books.find((x) => x.year === y && x.month === i + 1 && x.pick); const future = y > now.getFullYear() || (y === now.getFullYear() && i > now.getMonth()); return b ? slot(b, m.toLowerCase(), 'cal') : `<div class="slot cal empty${future ? ' future' : ''}"><span class="cov"></span><span class="slot-m">${m.toLowerCase()}</span></div>`; }).join('')}</div></section>`).join('');
+            // The notebook on the table: what I thought
+            const notes = (window.READING_NOTES || []).map((n) => ({ n, b: byId[n.id] })).filter((x) => x.b);
+            const notebook = `<div class="notebook"><p class="nb-head">what I thought</p>${notes.length ? notes.map(({ n, b }) => `<article class="thought">${slot(b, `${MONTHS[(b.month || 1) - 1].slice(0, 3).toLowerCase()} ${b.year}`)}<div><b>${esc(b.title)}</b><span class="m">${esc(b.author)}${b.stars ? ` · ${stars(b.stars)}` : ''}</span>${paras(n.text)}${sample(n)}</div></article>`).join('') : '<p class="quiet">Nothing written down yet.</p>'}</div>`;
+            root.innerHTML = `<div class="col col-wide room">
+                <div class="light vignette" aria-hidden="true"></div><div class="light cool" aria-hidden="true"></div><div class="light warm" aria-hidden="true"></div>
+                <header class="lodge-head">
+                    <div class="sampler-hang"><svg class="nail" viewBox="0 0 380 56" aria-hidden="true"><circle cx="190" cy="6" r="3.5" fill="#3a2412"/><path d="M190 6 L28 56 M190 6 L352 56" stroke="#6b4a2a" stroke-width="1.4"/></svg>
+                        <div class="sampler"><span class="stitch-row" aria-hidden="true">${HEARTS}</span><span class="sampler-zi" aria-hidden="true">读</span><h2>the reading room</h2><p class="stitched">${books.length} books · ${years[years.length - 1]} to ${years[0]}</p><span class="stitch-row" aria-hidden="true">${HEARTS}</span><span class="initials" aria-hidden="true">n.v.</span></div>
+                        <a class="wood-tag" href="${esc(R.goodreads || '#')}" rel="noopener">goodreads ↗</a>
+                    </div>
+                    <div class="window-wrap">${WINDOW}</div>
+                    ${go('welcome', '', '×', 'sheet-x', 'aria-label="Back to the pond"')}
+                </header>
+                ${fives}${calendars}
+                <h3 class="shelf-head">On the shelf<span class="dated">everything, a year a shelf</span></h3>
+                <div class="shelves">${shelf(favs, 'the ones I keep', `${favs.length} favourites`)}${years.map((y) => { const inY = books.filter((b) => b.year === y).sort((a, b) => a.month - b.month || (b.top || 9) - (a.top || 9)); return shelf(inY, String(y), yearNote(inY)); }).join('')}</div>
+                <div class="profile-grid">
+                    <div class="stove-corner">${FIRE}</div>
+                    <div class="notes-col">${notebook}<span class="filename">thoughts.txt</span></div>
+                </div>
+                <div class="bookcard" hidden></div></div>`;
+            // Re-lay the shelves when the window changes width
+            if (!reading.resizing) { reading.resizing = true; let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (root.classList.contains('active') && root.querySelector('.shelves')) reading.render(root); }, 200); }); }
             const col = root.querySelector('.col'), card = col.querySelector('.bookcard');
-            const byId = Object.fromEntries(books.map((b) => [b.id, b]));
+            // A library card follows the pointer over a spine or a cover
             const place = (x, y) => { const w = 250, h = card.offsetHeight; card.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, x + 16))}px`; card.style.top = `${y + 18 + h > innerHeight ? y - h - 12 : y + 18}px`; };
-            const fill = (id, x, y) => { const b = byId[id]; if (!b) return; card.dataset.for = id; card.innerHTML = `<b>${esc(b.title)}</b><span class="m">${esc(b.author)} · ${MONTHS[(b.month || 1) - 1].toLowerCase()} ${b.year}</span>${stars(b.stars || 0)}<p>${esc(b.review || '')}</p>${b.longReview ? '<span class="m">click to open it</span>' : ''}${sample(b)}`; card.hidden = false; place(x, y); };
-            col.addEventListener('pointermove', (e) => { const s = e.target.closest('.spine'); if (!s) { card.hidden = true; return; } if (card.hidden || card.dataset.for !== s.dataset.book) fill(s.dataset.book, e.clientX, e.clientY); else place(e.clientX, e.clientY); });
+            const badge = (b) => (b.top ? `<span class="m">№${b.top} of ${b.year}</span>` : b.pick ? `<span class="m">book of the month</span>` : '');
+            const fill = (id, x, y) => { const b = byId[id]; if (!b) return; card.dataset.for = id; card.innerHTML = `${b.cover ? `<img class="thumb" src="${esc(b.cover)}" alt="" loading="lazy">` : ''}<div><b>${esc(b.title)}</b><span class="m">${esc(b.author)} · ${MONTHS[(b.month || 1) - 1].toLowerCase()} ${b.year}</span>${b.stars ? stars(b.stars) : '<span class="m">not rated</span>'}${badge(b)}${b.review ? `<p>${esc(b.review)}</p>` : ''}${opens(b) ? '<span class="m">click to open it</span>' : ''}${sample(b)}</div>`; card.hidden = false; place(x, y); };
+            col.addEventListener('pointermove', (e) => { const s = e.target.closest('[data-book]'); if (!s || s.closest('.notebook')) { card.hidden = true; return; } if (card.hidden || card.dataset.for !== s.dataset.book) fill(s.dataset.book, e.clientX, e.clientY); else place(e.clientX, e.clientY); });
             col.addEventListener('pointerleave', () => { card.hidden = true; });
-            col.querySelectorAll('.spine').forEach((s) => { s.addEventListener('focus', () => { const r = s.getBoundingClientRect(); fill(s.dataset.book, r.left, r.bottom); }); s.addEventListener('blur', () => { card.hidden = true; }); });
+            col.querySelectorAll('.spine, .calendar [data-book], .five-sec [data-book]').forEach((s) => { s.addEventListener('focus', () => { const r = s.getBoundingClientRect(); fill(s.dataset.book, r.left, r.bottom); }); s.addEventListener('blur', () => { card.hidden = true; }); });
         },
-        spread(root, R, id) {
+        spread(root, R, NOTES, id) {
             const b = R.books.find((x) => x.id === id);
-            if (!b) { root.innerHTML = sheet('reading', 'Not on the shelf.', '', go('reading', '', '← the shelf', 'back')); return; }
-            root.innerHTML = sheet('reading', `${esc(b.title)}${sample(b)}`, `${esc(b.author)} · finished ${MONTHS[(b.month || 1) - 1].toLowerCase()} ${b.year}`, `${go('reading', '', '← the shelf', 'back')}
+            if (!b) { root.innerHTML = sheet('reading', 'Not on the shelf.', '', go('reading', '', '← the reading room', 'back'), 'room'); return; }
+            const note = NOTES[b.id];
+            const text = b.longReview || note?.text || b.review || '';
+            root.innerHTML = sheet('reading', `${esc(b.title)}${sample(b)}`, `${esc(b.author)} · finished ${MONTHS[(b.month || 1) - 1].toLowerCase()} ${b.year}${b.top ? ` · №${b.top} of ${b.year}` : b.pick ? ' · book of the month' : ''}`, `${go('reading', '', '← the reading room', 'back')}
                 <div class="spread">
-                    <div class="pg pg-l"><div class="cover-big" style="--c:${esc(b.spine || '#4a4a4a')}"><b>${esc(b.title)}</b><small>${esc(b.author)}</small></div><p class="meta">${stars(b.stars || 0)}</p></div>
-                    <div class="pg pg-r"><div class="body">${String(b.longReview || b.review || '').split(/\n\s*\n/).map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
-                </div>`);
+                    <div class="pg pg-l"><div class="cover-big" style="--c:${esc(b.spine || '#4a4a4a')}">${b.cover ? `<img src="${esc(b.cover)}" alt="">` : `<b>${esc(b.title)}</b><small>${esc(b.author)}</small>`}</div><p class="meta">${b.stars ? stars(b.stars) : ''}</p></div>
+                    <div class="pg pg-r"><div class="body">${paras(text) || '<p class="quiet">No thoughts written down yet.</p>'}${note ? sample(note) : ''}</div></div>
+                </div>`, 'room');
         },
     };
 
@@ -202,24 +312,6 @@ window.APPS_RENDER = (() => {
     };
 
     // ─── life: a handscroll, the year in brush strokes, a to-do list, a record ───
-    const RECORD = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#26201f"/><g fill="none" stroke="#f4efe4" stroke-width=".6" opacity=".22"><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="33"/><circle cx="50" cy="50" r="28"/><circle cx="50" cy="50" r="23"/></g><path d="M18 36 A35 35 0 0 1 36 18" stroke="#f4efe4" stroke-width="1.6" opacity=".3" fill="none" stroke-linecap="round"/><circle cx="50" cy="50" r="15" fill="#b3362b"/><text x="50" y="51" text-anchor="middle" dominant-baseline="central" font-family="Ma Shan Zheng, KaiTi, serif" font-size="13" fill="#f4efe4">乐</text><circle cx="50" cy="50" r="1.6" fill="#f4efe4"/></svg>`;
-    const life = {
-        render(root) {
-            const L = window.LIFE || {}, M = L.music || {};
-            const tl = (L.timeline || []).slice().sort((a, b) => a.year - b.year);
-            // Progress is a brush stroke: as long as the share of the goal done
-            const brush = (s) => { if (!s.goal) return ''; const p = Math.max(0, Math.min(100, (s.value / s.goal) * 100)); return `<svg class="brush" viewBox="0 0 200 16" preserveAspectRatio="none" role="img" aria-label="${Math.round(p)}% of ${s.goal}"><path class="bt" d="M4 8 H196"/>${p > 0 ? `<path class="bi" d="M4 8 H196" pathLength="100" style="stroke-dasharray:${p.toFixed(1)} 100"/>` : ''}</svg>`; };
-            root.innerHTML = sheet('life', 'Life, so far', `${tl.length} moments · ${new Date().getFullYear()} in numbers · to do · music`, `
-                <div class="handscroll" tabindex="0" aria-label="Timeline, scrolls sideways"><div class="track">${tl.map((m, i) => `<div class="ev ${i % 2 ? 'below' : 'above'}"><div class="ev-mid"><i></i><span>${esc(m.year)}</span></div><div class="ev-body"><b>${esc(m.title)}</b>${m.place ? `<span class="pl">${esc(m.place)}</span>` : ''}${sample(m)}<p>${esc(m.text)}${/chicken/i.test(m.text) ? ` ${go('play', undefined, 'play it →')}` : ''}</p></div></div>`).join('')}</div></div>
-                <h3>2026 in numbers <span class="dated">${L.statsUpdated ? date(L.statsUpdated) : ''}</span></h3>
-                <div class="numbers">${(L.stats2026 || []).map((s) => `<div class="num"><span class="lbl">${esc(s.label)}${s.goal ? ` · of ${s.goal}` : ''}${sample(s)}</span><b>${Number(s.value).toLocaleString('en-GB')}${s.unit ? `<small>${esc(s.unit)}</small>` : ''}</b>${brush(s)}</div>`).join('')}</div>
-                <div class="life-two">
-                    <section><h3>to do</h3><ul class="todo">${(L.goals || []).map((g) => `<li class="${g.done ? 'done' : ''}"><span>${esc(g.text)}</span>${sample(g)}</li>`).join('')}</ul></section>
-                    <section><h3>music</h3><div class="music"><div class="record">${RECORD}</div><div class="music-notes"><p><span class="k">I play</span>${(M.instruments || []).map(esc).join(', ')}${sample(M)}</p><p><span class="k">I dance</span>${(M.dance || []).map(esc).join(', ')}</p><p><a href="${esc(M.spotify || '#')}" rel="noopener">my spotify ↗</a></p></div></div></section>
-                </div>`);
-        },
-    };
-
     // ─── play ───
     const play = {
         render(root) {
@@ -235,5 +327,5 @@ window.APPS_RENDER = (() => {
         unmount() { window.ChickenGame?.unmount(); },
     };
 
-    return { about, travel, reading, writing, projects, life, play };
+    return { about, travel, reading, writing, projects, play };
 })();

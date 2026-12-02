@@ -364,75 +364,45 @@ function frame(now) {
     requestAnimationFrame(frame);
 }
 
-// ─── 2. The name, brushed stroke by stroke in real stroke order ────
-// Each stroke's shape and centre line come from hanzi-writer-data
-// (Kai, the regular script of brush calligraphy). A stroke only ever
-// shows inside its own shape, revealed along its centre line, so the
-// order is always right. Strokes are slightly see-through, so ink is
-// darker where they cross, and the edges are roughened like wet ink.
-const nameEl = document.querySelector('[data-hanzi]');
-const SVGNS = 'http://www.w3.org/2000/svg';
-const svgEl = (tag, attrs) => {
-    const e = document.createElementNS(SVGNS, tag);
-    for (const k in attrs) e.setAttribute(k, attrs[k]);
-    return e;
-};
-async function drawName() {
-    const chars = [...nameEl.dataset.hanzi];
-    const S = Math.round(Math.min(window.innerWidth * 0.26, 160));
-    const data = await Promise.all(chars.map((ch) =>
-        fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${encodeURIComponent(ch)}.json`)
-            .then((r) => (r.ok ? r.json() : null)).catch(() => null)));
-    if (data.some((d) => !d)) {
-        // No stroke data (offline): show the name in the brush font
-        nameEl.textContent = chars.join('');
-        nameEl.classList.add('hanzi-text');
-        return;
-    }
-    // Stroke order comes from the data file (Make Me a Hanzi). If one character needs a
-    // different order, list it here as the file's stroke indexes in the order to draw them.
-    // 阝 in 邬: the stroke file has hook-then-vertical (the textbook order). Natalie writes the
-    // vertical first, so her name is written her way. Remove the entry to go back to the textbook.
-    const ORDER = { '邬': [0, 1, 2, 3, 5, 4] };
-    for (const [ci, ch] of chars.entries()) {
-        const o = ORDER[ch];
-        if (o && data[ci] && o.length === data[ci].strokes.length) data[ci] = { strokes: o.map((k) => data[ci].strokes[k]), medians: o.map((k) => data[ci].medians[k]) };
-    }
-    let t = reduce ? 0 : 250; // a beat before the brush touches paper
-    chars.forEach((ch, ci) => {
-        const svg = svgEl('svg', { viewBox: '0 0 1024 1024', width: S, height: S, class: 'zi', 'aria-hidden': 'true' });
-        const defs = svgEl('defs', {});
-        const sumi = svgEl('g', { filter: 'url(#sumi)' });
-        const glyph = svgEl('g', { transform: 'translate(0 900) scale(1 -1)' });
-        svg.append(defs, sumi); sumi.append(glyph); nameEl.append(svg);
-        data[ci].strokes.forEach((shape, si) => {
-            const id = `zi-${ci}-${si}`;
-            const mask = svgEl('mask', { id, maskUnits: 'userSpaceOnUse', x: -100, y: -200, width: 1224, height: 1324 });
-            const med = data[ci].medians[si];
-            const line = svgEl('path', {
-                d: `M${med.map((p) => p.join(' ')).join(' L')}`, fill: 'none', stroke: '#fff',
-                'stroke-width': 190, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-                pathLength: 1, 'stroke-dasharray': '1 2', 'stroke-dashoffset': reduce ? 0 : 1,
-            });
-            mask.append(line); defs.append(mask);
-            glyph.append(svgEl('path', { d: shape, mask: `url(#${id})`, class: 'zi-ink' }));
-            if (reduce) return;
-            let len = 0;
-            for (let i = 1; i < med.length; i++) len += Math.hypot(med[i][0] - med[i - 1][0], med[i][1] - med[i - 1][1]);
-            // A brush stroke: quick, eased in and out, longer strokes take a little longer
-            const dur = 70 + len * 0.22;
-            line.animate([
-                { strokeDashoffset: 1, opacity: 0 },
-                { strokeDashoffset: 0.97, opacity: 1, offset: 0.03 },
-                { strokeDashoffset: 0, opacity: 1 },
-            ], { duration: dur, delay: t, easing: 'cubic-bezier(.45, 0, .25, 1)', fill: 'both' });
-            t += dur + 50;
-        });
-        t += 180;
-    });
-    await wait(t);
+// ─── 2. The seal ──────────────────────────────────────────────────
+// Seen from above the paper, the way you see your own hand stamp: the stone comes
+// down out of focus, meets the paper, is rocked a little so the paste takes evenly,
+// then lifts away and the impression is there. The impression itself is printed
+// through the #paste filter: uneven density, rough fibrous edges, a few chips in
+// the worn stone, and lighter ink on the side that was pressed less.
+const stage = document.querySelector('.stamp-stage');
+async function stampName() {
+    if (!stage) return;
+    const stone = stage.querySelector('.stone'), print = stage.querySelector('.impression');
+    try { await document.fonts.load("900 150px 'Noto Serif TC'"); } catch { /* the fallback face prints instead */ }
+    if (reduce) { print.classList.add('printed'); stone.remove(); return; }
+    await wait(500);
+    // down: large and soft (close to the eye), then small and sharp on the paper
+    await stone.animate([
+        { transform: 'translate(-50%, -50%) translateY(-90px) scale(2.8) rotate(-6deg)', filter: 'blur(14px)', opacity: 0 },
+        { transform: 'translate(-50%, -50%) translateY(-50px) scale(2.1) rotate(-4deg)', filter: 'blur(9px)', opacity: 1, offset: .25 },
+        { transform: 'translate(-50%, -50%) translateY(0) scale(1) rotate(-2deg)', filter: 'blur(0)', opacity: 1 },
+    ], { duration: 520, easing: 'cubic-bezier(.5, 0, .9, .4)', fill: 'forwards' }).finished;
+    // contact: the paper takes the paste under the stone
+    print.classList.add('printed');
+    stage.classList.add('pressed');
+    // press: a firm push and a small rock from side to side, the way you work a seal
+    await stone.animate([
+        { transform: 'translate(-50%, -50%) scale(1) rotate(-2deg)' },
+        { transform: 'translate(-50%, -50%) scale(1.035, 1.02) rotate(-3deg) translate(-1px, 1px)', offset: .3 },
+        { transform: 'translate(-50%, -50%) scale(1.035, 1.02) rotate(-.5deg) translate(1px, 0)', offset: .65 },
+        { transform: 'translate(-50%, -50%) scale(1) rotate(-2deg)' },
+    ], { duration: 420, easing: 'ease-in-out', fill: 'forwards' }).finished;
+    stage.classList.remove('pressed');
+    // lift: away and out of focus again; the print stays
+    await stone.animate([
+        { transform: 'translate(-50%, -50%) scale(1) rotate(-2deg)', filter: 'blur(0)', opacity: 1 },
+        { transform: 'translate(-50%, -50%) translateY(-30px) scale(1.5) rotate(-1deg)', filter: 'blur(5px)', opacity: 1, offset: .45 },
+        { transform: 'translate(-50%, -50%) translateY(-120px) scale(2.9) rotate(2deg)', filter: 'blur(16px)', opacity: 0 },
+    ], { duration: 560, easing: 'cubic-bezier(.2, .6, .3, 1)', fill: 'forwards' }).finished;
+    stone.remove();
 }
-drawName().finally(() => {
+stampName().finally(() => {
     document.body.classList.add('named');
     scheduleKoi(1200); setTimeout(spawnKoi, 2400);
 });
