@@ -10,19 +10,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&text=%E7%A6%8F%E4%B8%AD%E9%84%94&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="at-home">
-<div class="ground" aria-hidden="true"><i class="disc"></i><i class="wash"></i></div>
-<div class="sheet" aria-hidden="true"><i class="disc"></i></div>
-<div class="word" aria-hidden="true"></div>
+<canvas id="liquid" aria-hidden="true"></canvas><div class="rings" aria-hidden="true"></div>
+<div class="word" aria-hidden="true"><canvas id="type"></canvas></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <main>
 <section id="home" class="home">
 <h1 class="sr" tabindex="-1">Natalie Voo</h1>
-<nav class="objects" aria-label="Pages"><a href="#books" data-o="book" data-word="Books" style="--l:#8fc6ff" draggable="false"><span class="spot"></span><b>Books</b><i>72 since January 2025</i></a><a href="#essays" data-o="nib" data-word="Essays" style="--l:#ff93b8" draggable="false"><span class="spot"></span><b>Essays</b><i>Two so far</i></a><a href="#myths" data-o="amphora" data-word="Greek myths" style="--l:#8fe6c4" draggable="false"><span class="spot"></span><b>Greek myths</b><i>Nine retellings</i></a><a href="#me" data-o="boba" data-word="Me" style="--l:#ffb98c" draggable="false"><span class="spot"></span><b>Me</b><i>Data, Dutch, bubble tea</i></a><a href="#chickens" data-o="egg" data-word="Chickens" style="--l:#ffe06a" draggable="false"><span class="spot"></span><b>Chickens</b><i>A game I never won</i></a><a href="#loves" data-o="ball" data-word="Things I love" style="--l:#c5adff" draggable="false"><span class="spot"></span><b>Things I love</b><i>Horses, water, dancing</i></a></nav>
-<div class="foot"><p>I make sense of data at Koalitix in the Netherlands, and collect everything above on the side.</p><p class="links"><a href="mailto:natalievxr@gmail.com">natalievxr@gmail.com</a><a href="https://natalievoo.substack.com" rel="noopener">Substack</a><a href="https://www.goodreads.com/user/show/184573168-natalie-voo" rel="noopener">Goodreads</a><a href="https://github.com/natalievoo" rel="noopener">GitHub</a></p></div>
+<nav class="objects" aria-label="Pages"><a href="#books" data-o="book" data-word="Books" style="--l:#8fc6ff" draggable="false"><span class="spot"></span><b>Books</b></a><a href="#essays" data-o="nib" data-word="Essays" style="--l:#ff93b8" draggable="false"><span class="spot"></span><b>Essays</b></a><a href="#myths" data-o="amphora" data-word="Greek myths" style="--l:#8fe6c4" draggable="false"><span class="spot"></span><b>Greek myths</b></a><a href="#me" data-o="boba" data-word="Me" style="--l:#ffb98c" draggable="false"><span class="spot"></span><b>Me</b></a><a href="#chickens" data-o="egg" data-word="Chickens" style="--l:#ffe06a" draggable="false"><span class="spot"></span><b>Chickens</b></a><a href="#loves" data-o="ball" data-word="Things I love" style="--l:#c5adff" draggable="false"><span class="spot"></span><b>Things I love</b></a></nav>
+<div class="plate"><p>I make sense of data at Koalitix in the Netherlands<span>, and collect everything above on the side</span>.</p>
+<div class="keys"><a href="mailto:natalievxr@gmail.com" style="--k:#ffe06a" title="natalievxr@gmail.com">Email me</a><a href="https://natalievoo.substack.com" rel="noopener" style="--k:#ff93b8">Substack</a><a href="https://www.goodreads.com/user/show/184573168-natalie-voo" rel="noopener" style="--k:#8fc6ff">Goodreads</a><a href="https://github.com/natalievoo" rel="noopener" style="--k:#c5adff">GitHub</a></div><button type="button" class="tin" aria-expanded="false" aria-controls="liner"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5V7a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h5.500L21 12.500h-4.500a4 4 0 0 0-4 4V21"/></svg><span>Stickers</span></button></div>
 </section>
 
 <article id="books" class="page" data-light="#8fc6ff" hidden>
@@ -69,6 +70,9 @@
 </main>
 
 <nav class="bar" aria-label="Around the site"><a class="back" href="#home"><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M8 1 1 8l7 7M1 8h21"/></svg>Put it back</a><div class="dock"><a href="#books" data-thumb="book" title="Books" style="--l:#8fc6ff"><img alt="" width="56" height="56"><span>Books</span></a><a href="#essays" data-thumb="nib" title="Essays" style="--l:#ff93b8"><img alt="" width="56" height="56"><span>Essays</span></a><a href="#myths" data-thumb="amphora" title="Greek myths" style="--l:#8fe6c4"><img alt="" width="56" height="56"><span>Greek myths</span></a><a href="#me" data-thumb="boba" title="Me" style="--l:#ffb98c"><img alt="" width="56" height="56"><span>Me</span></a><a href="#chickens" data-thumb="egg" title="Chickens" style="--l:#ffe06a"><img alt="" width="56" height="56"><span>Chickens</span></a><a href="#loves" data-thumb="ball" title="Things I love" style="--l:#c5adff"><img alt="" width="56" height="56"><span>Things I love</span></a></div></nav>
+<button type="button" class="tin" aria-expanded="false" aria-controls="liner"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5V7a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h5.500L21 12.500h-4.500a4 4 0 0 0-4 4V21"/></svg><span>Stickers</span></button>
+<aside class="liner" id="liner" aria-label="Stickers"><header><h2>Stickers</h2><button type="button" class="shut btn">Close</button></header><p>Pull one off by its edge and stick it anywhere. They stay where you put them, just for you.</p><div class="grid"></div><button type="button" class="clear" hidden>Peel them all off this page</button></aside>
+<canvas id="ink" aria-hidden="true"></canvas><div class="hits"></div>
 
 <div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Book"><button class="close btn" id="close">Close</button>
 <div class="copy"><div class="mask"><span id="dWho"></span></div><div class="mask"><h2 id="dTitle"></h2></div><div class="mask"><span id="dMeta"></span></div><div class="mask"><div class="note" id="dNote"></div></div><div class="mask"><a class="btn" id="dGo" href="#" rel="noopener">My Goodreads</a></div></div>

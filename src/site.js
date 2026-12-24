@@ -1,11 +1,11 @@
-import table from './table.js';
+import table from './table.js'; import liquid from './liquid.js'; import stickers from './stickers.js'; import type from './type.js';
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, text = '', a = {}) => Object.assign(document.createElement(tag), { textContent: text }, a);
 const BOOKS = window.READING.books, byId = Object.fromEntries(BOOKS.map((b) => [b.id, b]));
 // pale spines take dark lettering
 BOOKS.forEach((b) => { const n = parseInt((b.spine || '#444444').slice(1), 16); b.light = (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 135; });
-const shelf = window.Shelf(); let wanted = null;
-const toBook = (id) => { wanted = id; location.hash === '#books' ? route() : (location.hash = '#books'); };
+const shelf = window.Shelf(); let wanted = null, reroute = () => {};
+const toBook = (id) => { wanted = id; location.hash === '#books' ? reroute() : (location.hash = '#books'); };
 
 // ─── Books, month by month ───
 $('#fives').textContent = BOOKS.filter((b) => b.stars === 5).length;
@@ -28,44 +28,39 @@ const likes = window.ABOUT.likes.filter((l) => !['horses', 'water', 'being a Pis
 $('#likes').textContent = `You’ll also find me into ${likes.slice(0, -1).join(', ')} and ${likes.at(-1)}.`;
 window.ChickenGame.mount($('#cabinet'));
 
-// ─── The big word: stretched by the typeface itself until it fills its box ───
-const word = $('.word');
-const fit = (s) => { const W = word.clientWidth, H = word.clientHeight, n = word.dataset.lines, z = H / n / .74; s.style.fontSize = `${z}px`; [...s.children].forEach((l, i) => { l.style.transform = 'none'; l.style.fontStretch = '50%'; const a = l.offsetWidth; l.style.fontStretch = '150%'; const b = l.offsetWidth, k = Math.min(150, Math.max(50, 50 + (W - a) / (b - a) * 100)); l.style.fontStretch = `${k}%`; l.style.top = `${i * H / n}px`; l.style.transform = `scaleX(${W / l.offsetWidth})`; }); };
-let shown = '';
-const setWord = (t) => {
-    if (t === shown) return; shown = t; const two = innerWidth < 760 && t.includes(' '), parts = two ? [t.slice(0, t.lastIndexOf(' ')), t.slice(t.lastIndexOf(' ') + 1)] : [t]; word.dataset.lines = parts.length;
-    const old = [...word.children], s = el('div'); s.append(...parts.map((p) => el('span', p))); word.append(s); fit(s);
-    const o = { duration: still ? 1 : 420, easing: 'cubic-bezier(.3,.8,.2,1)', fill: 'both' };
-    old.forEach((k) => { k.animate([{ transform: 'none' }, { transform: 'translateY(-104%)' }], o).onfinish = () => k.remove(); }); if (old.length) s.animate([{ transform: 'translateY(104%)' }, { transform: 'none' }], o);
-};
-const reword = () => { shown = ''; word.replaceChildren(); setWord('Natalie Voo'); };
-
-// ─── The objects ───
-const root = document.body, objects = $$('.objects a');
+// ─── Everything drawn waits for the typefaces ───
+const boot = () => {
+const root = document.body, objects = $$('.objects a'), word = $('.word'), HOME = 'Natalie Voo';
+const bg = liquid($('#liquid'), still), ink = stickers({ canvas: $('#ink'), hits: $('.hits'), sheet: $('.liner'), still }), big = type($('#type'), still);
+root.classList.toggle('flat', !big); // no WebGL 2: the words stay as plain text
+const setWord = (t) => { word.dataset.t = t; big?.to(t); }, reword = () => { word.dataset.t = HOME; if (!big) return; big.home(word, HOME); big.warm(objects.map((a) => a.dataset.word)); };
 const T = table($('#gl'), {
-    hover(name) { const a = objects.find((x) => x.dataset.o === name); root.classList.toggle('hot', !!a); objects.forEach((x) => x.classList.toggle('on', x === a)); root.style.setProperty('--hot', a ? a.style.getPropertyValue('--l') : '#dfe3ea'); if (root.classList.contains('at-home')) setWord(a ? a.dataset.word : 'Natalie Voo'); },
+    hover(name) { const a = objects.find((x) => x.dataset.o === name); root.classList.toggle('hot', !!a); objects.forEach((x) => x.classList.toggle('on', x === a)); if (root.classList.contains('at-home')) setWord(a ? a.dataset.word : HOME); },
     thumbs(src) { $$('[data-thumb]').forEach((a) => { $('img', a).src = src[a.dataset.thumb]; }); },
-});
+}, bg, ink, big);
 
 // ─── Pages: the object you pick lights the room and comes with you ───
 const views = [$('#home'), ...$$('.page')]; let now = null;
+const titled = (fresh) => { if (!big || now === views[0]) return; const many = $('.loves', now); big.title(many || $('.hero > div', now), many ? $$('h2', many) : [$('h1', now)], now.dataset.light, fresh); };
+const centre = (a) => { const r = $('.spot', a).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .6]; };
 function route() {
-    const id = decodeURIComponent(location.hash.slice(1)); if (byId[id]) { wanted = id; }
+    const id = decodeURIComponent(location.hash.slice(1)); if (byId[id]) wanted = id;
     const v = views.find((x) => x.id === (byId[id] ? 'books' : id)) || views[0], home = v === views[0], first = !now;
     if (v !== now) {
-        const from = now, anchor = !home && objects.find((a) => a.hash === `#${v.id}`), back = from && home && objects.find((a) => a.hash === `#${from.id}`);
-        const before = T.freeze(); if (anchor && from === views[0]) centre(anchor);
-        views.forEach((x) => { x.hidden = x !== v; }); now = v; scrollTo({ top: 0, behavior: 'instant' });
-        root.classList.toggle('at-home', home); root.classList.remove('hot'); if (!home) root.style.setProperty('--l', v.dataset.light); if (back) centre(back); if (home) setWord('Natalie Voo');
+        const from = now, anchor = !home && objects.find((a) => a.hash === `#${v.id}`), back = from && home && objects.find((a) => a.hash === `#${from.id}`), before = T.freeze(), left = anchor && from === views[0] ? centre(anchor) : null;
+        bg.hot(null); views.forEach((x) => { x.hidden = x !== v; }); now = v; scrollTo({ top: 0, behavior: 'instant' });
+        root.classList.toggle('at-home', home); root.classList.remove('hot'); if (!home) root.style.setProperty('--l', v.dataset.light);
+        const at = back ? centre(back) : left; bg.page(home ? null : v.dataset.light, at?.[0], at?.[1], first); ink.go(v.id);
         $$('.dock a').forEach((a) => (a.hash === `#${v.id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-        document.title = home ? 'Natalie Voo' : `${$('h1', v).textContent}, Natalie Voo`;
-        dispatchEvent(new Event('resize')); T.go(v, before, first); if (!first) (back || $('h1', v)).focus({ preventScroll: true });
+        document.title = home ? HOME : `${$('h1', v).textContent}, ${HOME}`;
+        dispatchEvent(new Event('resize')); if (home) reword(); else titled(true); T.go(v, before, first); if (!first) (back || $('h1', v)).focus({ preventScroll: true });
     }
     if (wanted) { shelf.show(wanted); wanted = null; requestAnimationFrame(() => $('#room').scrollIntoView({ behavior: still ? 'auto' : 'smooth' })); }
 }
-const centre = (a) => { const r = $('.spot', a).getBoundingClientRect(); root.style.setProperty('--x', `${r.left + r.width / 2}px`); root.style.setProperty('--y', `${r.top + r.height * .6}px`); };
-addEventListener('hashchange', route);
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && now !== views[0] && !document.documentElement.classList.contains('detail-on')) location.hash = '#home'; });
-let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw || now === views[0]) { rw = innerWidth; reword(); } });
-const go = () => { reword(); route(); T.start(); };
-Promise.race([document.fonts.load('800 80px Anybody', 'Natalie72'), new Promise((r) => setTimeout(r, 2500))]).then(go, go);
+addEventListener('hashchange', route); reroute = route;
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (ink.isOpen()) ink.close(); else if (now !== views[0] && !document.documentElement.classList.contains('detail-on')) location.hash = '#home'; });
+let rw = innerWidth, rh = innerHeight; addEventListener('resize', () => { if (innerWidth === rw && (innerHeight === rh || now !== views[0])) return; rw = innerWidth; rh = innerHeight; now === views[0] ? reword() : titled(false); });
+route(); T.start();
+};
+const fonts = [['900 80px Anybody', 'Natalie72'], ['800 80px Anybody', 'Natalie72'], ['900 80px "Noto Serif SC"', '福中鄔']].map((f) => document.fonts.load(...f));
+Promise.race([Promise.allSettled(fonts), new Promise((r) => setTimeout(r, 3000))]).then(boot);
