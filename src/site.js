@@ -37,13 +37,7 @@ const root = document.body, objects = $$('.objects a'), word = $('.word'), HOME 
 const bg = liquid($('#liquid'), still), ink = stickers({ canvas: $('#ink'), hits: $('.hits'), sheet: $('.liner'), still }), big = type($('#type'), still);
 root.classList.toggle('flat', !big); // no WebGL 2: the words stay as plain text
 const setWord = (t) => { word.dataset.t = t; big?.to(t); }, reword = () => { word.dataset.t = HOME; if (!big) return; big.home(word, HOME); big.warm(objects.map((a) => a.dataset.word)); };
-// Her story, one line to a row, every row pulled to the same width
-const story = $('.story'), tell = () => {
-    const rows = $$('span', story), share = [.62, .4, .55, .8, .42, 1.05, 1.1, 1.5], W = story.clientWidth, H = story.clientHeight, gap = Math.max(7, H * .019), cap = .72, tall = (H - gap * (rows.length - 1)) / share.reduce((a, b) => a + b); if (!W) return;
-    const wide = (e, st) => { e.style.fontStretch = `${st}%`; return e.offsetWidth / 100; }; rows.forEach((e) => { e.style.fontSize = '100px'; });
-    const ends = rows.map((e) => [wide(e, 50), wide(e, 150)]); let w = W, z; for (;; w *= .96) { z = rows.map((e, i) => Math.max(w / ends[i][1], Math.min(w / ends[i][0], share[i] * tall / cap))); if (w < W * .5 || z.reduce((a, b) => a + b * cap, 0) + gap * (rows.length - 1) <= H + 1) break; }
-    rows.forEach((e, i) => { let a = 50, b = 150; for (let n = 0; n < 8; n++) { const m = (a + b) / 2; wide(e, m) * z[i] > w ? b = m : a = m; } e.style.fontSize = `${z[i] = w / wide(e, a)}px`; }); story.style.setProperty('--w', `${w}px`);
-};
+const story = $('.story');
 const T = table($('#gl'), {
     hover(name) { const a = objects.find((x) => x.dataset.o === name); root.classList.toggle('hot', !!a); objects.forEach((x) => x.classList.toggle('on', x === a)); if (root.classList.contains('at-home')) setWord(a ? a.dataset.word : HOME); },
     thumbs(src) { $$('[data-thumb]').forEach((a) => { $('img', a).src = src[a.dataset.thumb]; }); },
@@ -52,7 +46,7 @@ const T = table($('#gl'), {
 
 // ─── Pages: the object you pick lights the room and comes with you ───
 const views = [$('#home'), ...$$('.page')]; let now = null;
-const titled = (fresh) => { if (now === views[0]) return; if (!big) { if (now.contains(story)) tell(); return; } const many = $('.loves', now); if (now.contains(story)) tell(); big.title(many || (now.contains(story) ? story : $('.hero > div', now)), many ? $$('h2', many) : now.contains(story) ? $$('span', story) : [$('h1', now)], now.dataset.light, fresh); };
+const titled = (fresh) => { if (!big || now === views[0]) return; const many = $('.loves', now); big.title(many || (now.contains(story) ? story : $('.hero > div', now)), many ? $$('h2', many) : now.contains(story) ? [$('.punch', story)] : [$('h1', now)], now.dataset.light, fresh); };
 const centre = (a) => { const r = $('.spot', a).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .6]; };
 // Stepping into the courtyard, and back out. It has its own address, so the browser's back button works too.
 let inside = false, came = false; const page = document.documentElement;

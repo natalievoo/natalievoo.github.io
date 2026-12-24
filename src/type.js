@@ -17,7 +17,7 @@ void main() {
     float h = liqH(q, T), ee = .012, hx = liqH(q + vec2(ee, 0.), T) - h, hy = liqH(q + vec2(0., ee), T) - h;
     vec3 n = normalize(vec3(-hx, -hy, ee * 1.6)), film = liqFilm(h, T); float key = pow(max(dot(n, normalize(vec3(-.5 + L.x * .5, -.62 + L.y * .3, .6))), 0.), 5.), low = pow(max(dot(n, normalize(vec3(.7, .5, .5))), 0.), 5.);
     float shade = 1. - smoothstep(.1, 1., full(p + sun * H * 1.5)), glow = 1. - smoothstep(.15, 1., full(p - sun * H * 1.3));
-    vec3 pale = C * (.9 + .16 * key) + (film - .5) * (.2 + .22 * low); pale = pale * mix(vec3(1.), vec3(.5, .47, .62), shade * .85) + glow * (1. - shade) * .14; vec3 ink = vec3(.045, .045, .06) + film * (.03 + .16 * key + .16 * low) + key * key * .1 + W * glow * .2; vec3 liquid = mix(pale, ink, P);
+    vec3 pale = C * (.9 + .16 * key) + (film - .5) * (.2 + .22 * low); pale = pale * mix(vec3(1.), vec3(.5, .47, .62), shade * .85) + glow * (1. - shade) * .14; vec3 ink = vec3(.045, .045, .06) + film * (.03 + .1 * key + .08 * low) + key * key * .05 + W * glow * .04; vec3 liquid = mix(pale, ink, P);
     float sh = 0.; for (int i = 0; i < 8; i++) { if (Q[i].z <= 0.) continue; vec2 k = (O + p - Q[i].xy - vec2(-L.x * 16. + 10., 20.)) / (Q[i].zw + 14.); sh = max(sh, 1. - smoothstep(.35, 1.4, length(k))); }
     vec3 col = liquid * (1. - .42 * sh);
     o = vec4(col * cut, cut);
