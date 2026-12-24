@@ -6,7 +6,7 @@ window.ChickenGame = { unmount() {}, mount(root) {
     const ROUND = 45; // seconds
     const canvas = root.querySelector('#game');
     const ctx = canvas.getContext('2d');
-    const stage = root.querySelector('#stage');
+    const stage = root.querySelector('#stage-game');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const $ = (s) => root.querySelector(s);
     const rand = (a, b) => a + Math.random() * (b - a);
@@ -59,6 +59,7 @@ window.ChickenGame = { unmount() {}, mount(root) {
     // ─── The courtyard, painted once ───
     const YARD = { x0: 6, x1: 194, y0: 50, y1: 119 };
     const OBST = [{ x: 34, y: 82, r: 11 }, { x: 168, y: 74, r: 12 }]; // the well, the haystack
+    const night = document.createElement('canvas'); night.width = W; night.height = H;
     const bg = document.createElement('canvas');
     bg.width = W; bg.height = H;
     (function paint() {
@@ -243,6 +244,15 @@ window.ChickenGame = { unmount() {}, mount(root) {
         const actors = [...(running ? [{ y: girl.y, draw: drawGirl }] : []), ...flock.map((c) => ({ y: c.y, draw: () => drawChicken(c) }))].sort((a, b) => a.y - b.y);
         actors.forEach((a) => a.draw());
         for (const f of feathers) { ctx.fillStyle = f.col; ctx.fillRect(Math.round(f.x), Math.round(f.y), 2, 1); }
+        // Night: the yard sinks into blue, except where the lanterns, the windows and she carry light
+        const n = night.getContext('2d');
+        n.globalCompositeOperation = 'source-over'; n.fillStyle = '#56619a'; n.fillRect(0, 0, W, H);
+        n.globalCompositeOperation = 'lighter';
+        const lamp = (x, y, r, c) => { const g = n.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = g; n.fillRect(x - r, y - r, r * 2, r * 2); };
+        for (const x of [74, 130]) lamp(x, 22, 62, '#d8763a');
+        for (const x of [36, 164]) lamp(x, 28, 34, '#a8742e');
+        if (running) lamp(girl.x, girl.y - 6, 46, '#c9a878');
+        ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(night, 0, 0); ctx.globalCompositeOperation = 'source-over';
         renderBubbles();
     }
     function drawGirl() {
@@ -304,18 +314,10 @@ window.ChickenGame = { unmount() {}, mount(root) {
     $('#start').addEventListener('click', start);
     $('#again').addEventListener('click', start);
 
-    // Fit the stage: the largest whole-number scale that fits the column
+    // Fit the stage to its frame, in half steps so the pixels stay even
     function fit() {
-        // Measured from the page column, minus the console's own frame (about 64px across)
-        // The tile shrinks to the game, so measure the column it sits in, not the tile
-        const col = root.closest('.col') || root.closest('.panel');
-        const room = Math.max(160, (col?.clientWidth || innerWidth) - 24);
-        const tall = (root.closest('.panel')?.clientHeight || innerHeight) - 260; // heading, lead and the dock
-        // On a phone a whole-number scale wastes half the width; allow halves there
-        const raw = Math.min(room / W, tall / H);
-        const s = raw < 2 ? Math.max(1, Math.floor(raw * 2) / 2) : Math.floor(raw);
-        canvas.style.width = `${W * s}px`; canvas.style.height = `${H * s}px`;
-        stage.style.width = `${W * s}px`;
+        const room = stage.parentElement.clientWidth, s = Math.max(1, Math.floor(Math.min(room / W, innerHeight * 0.7 / H) * 2) / 2);
+        canvas.style.width = stage.style.width = $('.hud').style.width = `${W * s}px`; canvas.style.height = `${H * s}px`;
     }
     const onResize = () => { if (mounted) fit(); else removeEventListener('resize', onResize); };
     addEventListener('resize', onResize);

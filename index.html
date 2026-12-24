@@ -1,128 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Natalie Voo 邬欣汝</title>
-    <meta name="description" content="Natalie Voo. Data, small things on the side, places, books and languages.">
-    <meta name="theme-color" content="#f7f7f5">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400;500&family=Silkscreen&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&text=鄔&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=鄔&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<title>Natalie Voo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Natalie Voo makes sense of data at Koalitix in the Netherlands. Also books, horses, Greek myths and chickens.">
+<meta name="theme-color" content="#120c14">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Dela+Gothic+One&family=Shrikhand&family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="grain" aria-hidden="true"></div>
-    <canvas id="water" aria-hidden="true"></canvas>
+<nav class="tiles" aria-label="Sections"><div><a href="#numbers" title="The numbers" aria-label="The numbers" style="--c:#1b3bff;--k:#fff">N</a><a href="#art-hoe" title="An essay" aria-label="An essay" style="--c:#ffd21c;--k:#120c14">A</a><a href="#myths" title="Greek myths" aria-label="Greek myths" style="--c:#0a8f4c;--k:#fff">T</a><a href="#algorithm" title="Another essay" aria-label="Another essay" style="--c:#ff4fa0;--k:#120c14">A</a><a href="#books" title="The bookshelf" aria-label="The bookshelf" style="--c:#ff7a12;--k:#120c14">L</a><a href="#me" title="Me" aria-label="Me" style="--c:#c39bff;--k:#120c14">I</a><a href="#chickens" title="Chasing chickens" aria-label="Chasing chickens" style="--c:#5a0c2c;--k:#fff">E</a><a href="#horses" title="Horses" aria-label="Horses" style="--c:#b6f22a;--k:#120c14">V</a><a href="#water" title="Water" aria-label="Water" style="--c:#58c4ff;--k:#120c14">O</a><a href="#dancing" title="Dancing" aria-label="Dancing" style="--c:#2a1a9e;--k:#fff">O</a></div><span id="here" aria-hidden="true"></span></nav>
+<main>
+<section class="open has-gl" id="top"><canvas class="gl" aria-hidden="true"></canvas>
+<a href="#numbers" class="" style=background:#1b3bff><span data-l="n"></span><b>Numbers</b></a><a href="#art-hoe" class="dots"><span data-l="a1"></span><b>Essay</b></a><a href="#myths" class="stripes"><span data-l="t"></span><b>Greek myths</b></a><a href="#algorithm" class="" style=background:#ff4fa0><span data-l="a2"></span><b>Essay</b></a><a href="#books" class="n3" style=background:#ff7a12><span data-l="l"></span><b>Books</b></a><a href="#me" class="n3 checks"><span data-l="i"></span><b>Me</b></a><a href="#chickens" class="n3" style=background:#5a0c2c><span data-l="e"></span><b>Chickens</b></a>
+<div class="txt"><h1><span class="sr">Natalie Voo. </span>Data by day. Books, horses and Greek myths by obsession.</h1><p>I’m Natalie. I make sense of data at Koalitix in the Netherlands, and everything else you see here is my own fault.</p></div>
+<a href="#horses" class="big" style=background:#b6f22a><span data-l="v" data-fit="2.95,3.9"></span><b>Horses</b></a><a href="#water" class="big" style=background:#58c4ff><span data-l="o1" data-fit="2.95,3.9"></span><b>Water</b></a><a href="#dancing" class="big rays"><span data-l="o2" data-fit="2.95,3.9"></span><b>Dancing</b></a>
+</section>
 
-    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-        <!-- An old stone seal: a few flecks where the ink didn't take, and slightly uneven edges -->
-        <filter id="worn" x="-5%" y="-5%" width="110%" height="110%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="speck"/>
-            <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 10.4" result="holes"/>
-            <feComposite in="SourceGraphic" in2="holes" operator="in" result="pitted"/>
-            <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="9" result="edge"/>
-            <feDisplacementMap in="pitted" in2="edge" scale="2.2"/>
-        </filter>
-        <!-- Seal paste on paper: the oil-and-cinnabar paste prints unevenly (mottled, lighter where the stone pressed less),
-             the edges of the impression are rough from the paste's fibres, and a little bleeds into the paper -->
-        <filter id="paste" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="edge"/>
-            <feDisplacementMap in="SourceGraphic" in2="edge" scale="3" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-            <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed="11" result="fibre"/>
-            <feColorMatrix in="fibre" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.55" result="mottle"/>
-            <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="3" result="press"/>
-            <feColorMatrix in="press" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.5 1.2" result="pressure"/>
-            <feComposite in="mottle" in2="pressure" operator="arithmetic" k2="1" k3="0.5" result="density"/>
-            <feComposite in="rough" in2="density" operator="in" result="printed"/>
-            <feGaussianBlur in="printed" stdDeviation="0.25"/>
-        </filter>
-        <!-- Wet ink for the name's strokes -->
-        <filter id="sumi" x="-5%" y="-5%" width="110%" height="110%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="grain"/>
-            <feDisplacementMap in="SourceGraphic" in2="grain" scale="14" result="rough"/>
-            <feGaussianBlur in="rough" stdDeviation="2.2" result="soft"/>
-            <feComponentTransfer in="soft"><feFuncA type="table" tableValues="0 0 0.9 0.95 1"/></feComponentTransfer>
-        </filter>
-        <filter id="stamp-ink"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="5" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.6" result="holes"/><feComposite in="SourceGraphic" in2="holes" operator="in"/></filter>
-        <filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/></filter>
-        <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
-    </svg>
+<section class="numbers has-gl" id="numbers"><canvas class="gl" aria-hidden="true"></canvas>
+<header><p class="huge" id="count">72</p><div><h2>books in two years, one block each.</h2><p id="numRead" aria-live="polite"></p></div></header>
+<div class="years"><div><h3>2025</h3><span data-l="year" data-year="2025" data-fit="7.1,3.5" data-turn=".25"></span><p class="months" aria-hidden="true"></p></div><div><h3>2026</h3><span data-l="year" data-year="2026" data-fit="7.1,3.5" data-turn=".25"></span><p class="months" aria-hidden="true"></p></div></div>
+</section>
 
-    <header class="top-nav">
-        <a class="nav-left" href="#welcome" data-go="welcome"><span class="nav-seal" aria-hidden="true">鄔</span><span><span class="nav-name">Natalie Voo</span><br><span class="nav-role">data · small things · places</span></span></a>
-        <nav class="nav-right" aria-label="Elsewhere">
-            <a href="https://github.com/natalievoo" rel="noopener">GitHub</a>
-            <a href="https://substack.com/" rel="noopener" data-substack>Substack</a>
-            <a href="mailto:natalievxr@gmail.com">Email</a>
-        </nav>
-    </header>
+<section class="essay one has-gl" id="art-hoe" data-post="art-hoe"><canvas class="gl" aria-hidden="true"></canvas><span class="dots" data-l="a1" data-fit="3.3,4.7"></span><div><h2></h2><p class="blurb"></p><p><a class="btn" rel="noopener">Read it on Substack</a><time></time></p></div></section>
 
-    <main class="main">
-        <!-- welcome: the name on the desk -->
-        <section class="panel active" id="panel-welcome" aria-label="Welcome">
-            <div class="hero">
-                <div class="hero-stage">
-                    <div class="hero-wing l">
-                        <span class="hero-hello" data-hello>你好,</span>
-                        <span class="big">I make sense</span>
-                        <span class="small">of data, at koalitix, in the netherlands</span>
-                    </div>
-                    <div class="name-row">
-                        <div class="stamp-stage" role="img" aria-label="鄔, the seal of Natalie Voo">
-                            <svg class="impression" viewBox="-14 -14 228 228" aria-hidden="true">
-                                <defs>
-                                    <!-- 白文: the character is cut out of the inked face; a few chips where the stone has worn -->
-                                    <mask id="cut" maskUnits="userSpaceOnUse" x="-14" y="-14" width="228" height="228">
-                                        <rect x="0" y="0" width="200" height="200" fill="#fff"/>
-                                        <text class="cut-zi" x="100" y="103" text-anchor="middle" dominant-baseline="central">鄔</text>
-                                        <ellipse cx="199" cy="146" rx="3" ry="10" fill="#000"/><circle cx="198" cy="4" r="6" fill="#000"/><circle cx="3" cy="197" r="4" fill="#000"/>
-                                    </mask>
-                                </defs>
-                                <g filter="url(#paste)"><rect x="0" y="0" width="200" height="200" rx="2" class="seal-face" mask="url(#cut)"/></g>
-                            </svg>
-                            <div class="stone" aria-hidden="true"><i class="knob"></i></div>
-                        </div>
-                    </div>
-                    <div class="hero-wing r">
-                        <span class="big">of things.</span>
-                        <span class="small">and collect places, books and languages on the side</span>
-                    </div>
-                    <p class="hero-sub">natalie voo · 邬欣汝 · 丙午, a horse</p>
-                </div>
-            </div>
-        </section>
-        <section class="panel" id="panel-about" aria-label="About"></section>
-        <section class="panel" id="panel-travel" aria-label="Travel"></section>
-        <section class="panel" id="panel-reading" aria-label="Reading"></section>
-        <section class="panel" id="panel-writing" aria-label="Writing"></section>
-        <section class="panel" id="panel-projects" aria-label="Projects"></section>
-        <section class="panel" id="panel-play" aria-label="Play"></section>
-    </main>
+<section class="myths has-gl" id="myths"><canvas class="gl" aria-hidden="true"></canvas><header><h2><span id="mythCount">Nine</span> of them are Greek myths, told again.</h2><p>Pick one up to find it on the shelf.</p></header><div id="mythRow"></div></section>
 
-    <nav class="dock" aria-label="Sections"><div class="dock-inner"></div></nav>
-    <p class="colophon" data-colophon></p>
-    <span hidden data-year></span>
+<section class="essay two has-gl" id="algorithm" data-post="algorithmic"><canvas class="gl" aria-hidden="true"></canvas><div><h2></h2><p class="blurb"></p><p><a class="btn" rel="noopener">Read it on Substack</a><time></time></p></div><span data-l="a2" data-fit="3.3,4.7"></span></section>
 
-    <script src="data/site.js"></script>
-    <script src="data/about.js"></script>
-    <script src="data/travel.js"></script>
-    <script src="data/reading.js"></script>
-    <script src="data/reading-notes.js"></script>
-    <script src="data/writing.js"></script>
-    <script src="data/projects.js"></script>
-    <script src="data/life.js"></script>
-    <script src="assets/stickers.js"></script>
-    <script src="assets/site.js"></script>
-    <script src="assets/game.js"></script>
-    <script src="assets/apps.js"></script>
-    <script src="assets/panels.js"></script>
-    <script src="script.js"></script>
+<section class="books" id="books" aria-label="Bookshelf">
+<div class="tabs" role="group" aria-label="Years" id="tabs"><span class="ind" id="ind"></span></div>
+<div class="shelf" id="shelf"><div class="plank"></div><div class="stage" id="stage"></div></div>
+<button class="play" id="play" aria-label="Open this book"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 2v14M2 9h14"/></svg></button>
+<div class="cap" aria-live="polite"><div class="mask title" id="cTitle"></div><div class="mask" id="cWho"></div><div class="mask when" id="cWhen"></div></div>
+<button class="arrow l" id="prev" aria-label="Previous book"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="3"><path d="M10 2 3 9l7 7M3 9h22"/></svg></button>
+<button class="arrow r" id="next" aria-label="Next book"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="3"><path d="m16 2 7 7-7 7M23 9H1"/></svg></button>
+</section>
+
+<section class="me checks has-gl" id="me"><canvas class="gl" aria-hidden="true"></canvas><span data-l="i" data-fit="3.2,5"></span><div><h2>I run on bubble tea.</h2><p>By day I work with data at Koalitix. On the side I build small things.</p><p id="likes"></p><p>I’m learning Dutch too. A bit. Working on it.</p></div></section>
+
+<section class="yard" id="chickens"><div><h2>Catch a chicken.</h2><p>When I was little, in my village in China, I spent whole afternoons chasing the chickens round the courtyard. I never caught a single one. Your turn.</p><p class="how">Arrow keys or WASD to run, or hold a finger where you want to go.</p></div>
+<div id="cabinet"><div class="hud" aria-live="polite"><span>Caught <b id="score">0</b></span><span><b id="time">45</b> seconds</span></div>
+<div class="screen"><div id="stage-game"><canvas id="game" width="200" height="125" tabindex="0" aria-label="The courtyard. Use the arrow keys, or hold where you want to run."></canvas><div id="bubbles" aria-hidden="true"></div></div>
+<div class="overlay" id="intro"><p>They run faster than you, but they tire. Corner them by the well or the haystack.</p><button type="button" class="btn" id="start">Start</button></div>
+<div class="overlay" id="over" hidden><p class="big"><span id="final">0</span> caught</p><p id="verdict"></p><p>Your best is <span id="best">0</span>. Six-year-old me got 0.</p><button type="button" class="btn" id="again">Again</button></div></div></div></section>
+
+<section class="voo has-gl" aria-label="Horses, water and dancing"><canvas class="gl" aria-hidden="true"></canvas>
+<div id="horses" style="background:#b6f22a"><span data-l="v" data-fit="3.3,4.1"></span><h2>Horses.</h2></div><div id="water" style="background:#58c4ff"><span data-l="o1" data-fit="3.3,4.1"></span><h2>Water. I’m a Pisces.</h2></div><div id="dancing" class="rays"><span data-l="o2" data-fit="3.3,4.1"></span><h2>Dancing.</h2></div></section>
+</main>
+<footer><blockquote>We are made of what we spend our time on.</blockquote><a class="mail" href="mailto:natalievxr@gmail.com">natalievxr@gmail.com</a><nav aria-label="Elsewhere"><a href="https://natalievoo.substack.com" rel="noopener">Substack</a><a href="https://www.goodreads.com/user/show/184573168-natalie-voo" rel="noopener">Goodreads</a><a href="https://github.com/natalievoo" rel="noopener">GitHub</a></nav></footer>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Book"><button class="close btn" id="close">Close</button>
+<div class="copy"><div class="mask"><span id="dWho"></span></div><div class="mask"><h2 id="dTitle"></h2></div><div class="mask"><span id="dMeta"></span></div><div class="mask"><div class="note" id="dNote"></div></div><div class="mask"><a class="btn" id="dGo" href="#" rel="noopener">My Goodreads</a></div></div>
+<div class="poster" aria-hidden="true"><svg id="pSvg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid meet"><defs><filter id="ink" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/></filter><mask id="inkMask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="800" height="1200"><g filter="url(#ink)" id="blots"></g></mask><clipPath id="pclip"><rect id="pClipRect" width="400" height="600"/></clipPath></defs><g clip-path="url(#pclip)"><g mask="url(#inkMask)"><rect width="400" height="600" id="pBg"/><image id="pImg" width="400" height="600" preserveAspectRatio="none"/></g></g></svg></div></div>
+
+<script src="data/about.js"></script>
+<script src="data/reading.js"></script>
+<script src="data/reading-notes.js"></script>
+<script src="data/writing.js"></script>
+<script src="js/shelf.js"></script>
+<script src="js/game.js"></script>
+<script src="js/letters.js"></script>
 </body>
 </html>

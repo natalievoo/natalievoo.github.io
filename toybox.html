@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Natalie Voo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Natalie Voo makes sense of data at Koalitix in the Netherlands. Also books, horses, Greek myths and chickens.">
+<meta name="theme-color" content="#120c14">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Dela+Gothic+One&family=Shrikhand&family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="toybox.css">
+</head>
+<body>
+<nav class="tiles" aria-label="Sections"><div><a href="#top" title="Back to the toys" class="back">Toys</a><a href="#numbers" title="Books">Books</a><a href="#art-hoe" title="Essays">Essays</a><a href="#myths" title="Myths">Myths</a><a href="#books" title="Shelf">Shelf</a><a href="#me" title="Me">Me</a><a href="#chickens" title="Chickens">Chickens</a><a href="#also" title="Also">Also</a></div></nav>
+<div id="tip" hidden aria-hidden="true"></div>
+<main>
+<section class="box" id="top"><p class="strip">I do data at Koalitix. I also do books, horses, Greek myths, dancing, bubble tea, and chickens I never caught. Throw something, or tap it to see where it goes.</p><h1 class="word" aria-label="Natalie Voo"><span aria-hidden="true">Natalie</span><span aria-hidden="true">Voo</span></h1><canvas class="heap" aria-hidden="true"></canvas></section>
+<section class="pit" id="numbers"><h2 class="word" aria-label="72 books"><span aria-hidden="true">72 books</span></h2><canvas class="heap" aria-hidden="true"></canvas><div class="say"><p>Everything I’ve finished since January 2025. Dig around, and tap one to find it on the shelf.</p><p id="numRead" aria-live="polite"></p><span id="count" hidden></span></div></section>
+<section class="toy heart has-gl" id="art-hoe" data-post="art-hoe"><h2 class="word" aria-label="Lover girl"><span aria-hidden="true">Lover</span><span aria-hidden="true">girl</span></h2><canvas class="gl" aria-hidden="true"></canvas><span data-l="heart" data-fit="2.7,2.5"></span><div class="say"><h2></h2><p class="blurb"></p><p><a class="btn" rel="noopener">Read it on Substack</a><time></time></p></div></section>
+<section class="myths has-gl" id="myths"><h2 class="word" aria-label="Myths"><span aria-hidden="true">Myths</span></h2><canvas class="gl" aria-hidden="true"></canvas><div id="mythRow"></div><header><p><span id="mythCount">Nine</span> of the 72 are Greek myths, told again. Pick one up to find it on the shelf.</p></header></section>
+<section class="toy links has-gl" id="algorithm" data-post="algorithmic"><h2 class="word" aria-label="Links"><span aria-hidden="true">Links</span></h2><canvas class="gl" aria-hidden="true"></canvas><span data-l="chain" data-fit="2.6,3.5"></span><div class="say"><h2></h2><p class="blurb"></p><p><a class="btn" rel="noopener">Read it on Substack</a><time></time></p></div></section>
+<section class="books" id="books" aria-label="Bookshelf">
+<div class="tabs" role="group" aria-label="Years" id="tabs"><span class="ind" id="ind"></span></div>
+<div class="shelf" id="shelf"><div class="plank"></div><div class="stage" id="stage"></div></div>
+<button class="play" id="play" aria-label="Open this book"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 2v14M2 9h14"/></svg></button>
+<div class="cap" aria-live="polite"><div class="mask title" id="cTitle"></div><div class="mask" id="cWho"></div><div class="mask when" id="cWhen"></div></div>
+<button class="arrow l" id="prev" aria-label="Previous book"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="3"><path d="M10 2 3 9l7 7M3 9h22"/></svg></button>
+<button class="arrow r" id="next" aria-label="Next book"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="3"><path d="m16 2 7 7-7 7M23 9H1"/></svg></button>
+</section>
+<section class="toy boba has-gl" id="me"><h2 class="word" aria-label="Boba"><span aria-hidden="true">Boba</span></h2><canvas class="gl" aria-hidden="true"></canvas><span data-l="boba" data-fit="3.3,3.5"></span><div class="say"><h2>I run on bubble tea.</h2><p>By day I work with data at Koalitix. On the side I build small things.</p><p id="likes"></p><p>I’m learning Dutch too. A bit. Working on it.</p></div></section>
+<section class="toy coop has-gl" id="chickens"><h2 class="word" aria-label="Chickens"><span aria-hidden="true">Chickens</span></h2><canvas class="gl" aria-hidden="true"></canvas><span data-l="hen" data-fit="3.2,2.6"></span></section>
+<section class="yard" id="yard"><div><h2>Catch a chicken.</h2><p>When I was little, in my village in China, I spent whole afternoons chasing the chickens round the courtyard. I never caught a single one. Your turn.</p><p class="how">Arrow keys or WASD to run, or hold a finger where you want to go.</p></div>
+<div id="cabinet"><div class="hud" aria-live="polite"><span>Caught <b id="score">0</b></span><span><b id="time">45</b> seconds</span></div>
+<div class="screen"><div id="stage-game"><canvas id="game" width="200" height="125" tabindex="0" aria-label="The courtyard. Use the arrow keys, or hold where you want to run."></canvas><div id="bubbles" aria-hidden="true"></div></div>
+<div class="overlay" id="intro"><p>They run faster than you, but they tire. Corner them by the well or the haystack.</p><button type="button" class="btn" id="start">Start</button></div>
+<div class="overlay" id="over" hidden><p class="big"><span id="final">0</span> caught</p><p id="verdict"></p><p>Your best is <span id="best">0</span>. Six-year-old me got 0.</p><button type="button" class="btn" id="again">Again</button></div></div></div></section>
+<section class="also has-gl" id="also"><canvas class="gl" aria-hidden="true"></canvas>
+<div style="--b:#b6f22a;--f:#0b3d2a"><h2 class="word" aria-label="Horses"><span aria-hidden="true">Horses</span></h2><span data-l="horse" data-fit="2.4,2.75"></span></div><div style="--b:#58c4ff;--f:#1b3bff"><h2 class="word" aria-label="Pisces"><span aria-hidden="true">Pisces</span></h2><span data-l="fish" data-fit="3.1,2.1"></span></div><div style="--b:#2a0f4a;--f:#ff4fa0"><h2 class="word" aria-label="Dancing"><span aria-hidden="true">Dancing</span></h2><span data-l="disco" data-fit="2.3,2.5"></span></div></section>
+</main>
+<footer><blockquote>We are made of what we spend our time on.</blockquote><a class="mail" href="mailto:natalievxr@gmail.com">natalievxr@gmail.com</a><nav aria-label="Elsewhere"><a href="https://natalievoo.substack.com" rel="noopener">Substack</a><a href="https://www.goodreads.com/user/show/184573168-natalie-voo" rel="noopener">Goodreads</a><a href="https://github.com/natalievoo" rel="noopener">GitHub</a></nav></footer>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Book"><button class="close btn" id="close">Close</button>
+<div class="copy"><div class="mask"><span id="dWho"></span></div><div class="mask"><h2 id="dTitle"></h2></div><div class="mask"><span id="dMeta"></span></div><div class="mask"><div class="note" id="dNote"></div></div><div class="mask"><a class="btn" id="dGo" href="#" rel="noopener">My Goodreads</a></div></div>
+<div class="poster" aria-hidden="true"><svg id="pSvg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid meet"><defs><filter id="ink" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/></filter><mask id="inkMask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="800" height="1200"><g filter="url(#ink)" id="blots"></g></mask><clipPath id="pclip"><rect id="pClipRect" width="400" height="600"/></clipPath></defs><g clip-path="url(#pclip)"><g mask="url(#inkMask)"><rect width="400" height="600" id="pBg"/><image id="pImg" width="400" height="600" preserveAspectRatio="none"/></g></g></svg></div></div>
+
+<script src="data/about.js"></script>
+<script src="data/reading.js"></script>
+<script src="data/reading-notes.js"></script>
+<script src="data/writing.js"></script>
+<script src="js/shelf.js"></script>
+<script src="js/game.js"></script>
+<script src="js/toybox.js"></script>
+</body>
+</html>

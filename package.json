@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/letters.js src/toybox.js --bundle --minify --format=iife --target=es2021 --outdir=js"
+  },
+  "dependencies": {
+    "three": "0.186.1",
+    "cannon-es": "0.20.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0"
+  }
+}
