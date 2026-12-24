@@ -20,7 +20,7 @@ window.Shelf = () => {
 
     // ─── Geometry, from the real --H ───
     let H, ws, d, gap, W, VH;
-    const room = $('books'), stage = $('stage'), shelf = $('shelf');
+    const room = $('room'), stage = $('stage'), shelf = $('shelf');
     const measure = () => {
         const p = document.createElement('div');
         p.style.cssText = 'position:absolute;visibility:hidden;height:var(--H)';
@@ -39,8 +39,8 @@ window.Shelf = () => {
         const el = document.createElement('div');
         el.className = 'tape';
         const tag = b.top ? `<span class="n gold">№${b.top}</span>` : `<span class="n">${MONTHS[(b.month || 1) - 1].slice(0, 3)}</span>`;
-        el.innerHTML = `<div class="face sp k${hash(b.title) % 3} q${hash(b.author) % 5}${b.light ? ' lt' : ''}" style="--c:${esc(b.spine || '#4a4a4a')}">${b.cover ? `<span class="pic" style="background-image:url('${esc(b.cover)}')"></span>` : ''}<span class="t">${esc(b.title)}</span><span class="a">${esc(surname(b.author))}</span>${tag}</div>`
-            + `<div class="face cv q${hash(b.author) % 5}${b.light ? ' lt' : ''}" style="--c:${esc(b.spine || '#4a4a4a')};${b.cover ? `background-image:url('${esc(b.cover)}')` : ''}">${b.cover ? '' : `<b>${esc(b.title)}</b>`}</div>`;
+        el.innerHTML = `<div class="face sp k${hash(b.title) % 3}${b.light ? ' lt' : ''}" style="--c:${esc(b.spine || '#4a4a4a')}">${b.cover ? `<span class="pic" style="background-image:url('${esc(b.cover)}')"></span>` : ''}<span class="t">${esc(b.title)}</span><span class="a">${esc(surname(b.author))}</span>${tag}</div>`
+            + `<div class="face cv${b.light ? ' lt' : ''}" style="--c:${esc(b.spine || '#4a4a4a')};${b.cover ? `background-image:url('${esc(b.cover)}')` : ''}">${b.cover ? '' : `<b>${esc(b.title)}</b>`}</div>`;
         const t = { v, i, el, sp: el.firstChild, cv: el.lastChild, h: 0.86 + (hash(b.title) % 15) / 100, lift: 0, liftT: 0 };
         stage.appendChild(el); tapes.push(t);
     }
@@ -56,7 +56,7 @@ window.Shelf = () => {
         const img = new Image();
         img.onload = () => {
             RATIO[b.id] = img.naturalHeight / img.naturalWidth; NATW[b.id] = img.naturalWidth;
-            const h = Math.min(1.05, Math.max(0.78, (d / H) * RATIO[b.id]));
+            const h = Math.min(1.05, Math.max(0.78, 0.66 * RATIO[b.id]));
             tapes.filter((t) => t.i === i).forEach((t) => { t.h = h; layoutTape(t); });
         };
         img.onerror = () => {

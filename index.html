@@ -5,54 +5,70 @@
 <title>Natalie Voo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Natalie Voo makes sense of data at Koalitix in the Netherlands. Also books, horses, Greek myths and chickens.">
-<meta name="theme-color" content="#120c14">
+<meta name="theme-color" content="#141519">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Dela+Gothic+One&family=Shrikhand&family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<nav class="tiles" aria-label="Sections"><div><a href="#numbers" title="The numbers" aria-label="The numbers" style="--c:#1b3bff;--k:#fff">N</a><a href="#art-hoe" title="An essay" aria-label="An essay" style="--c:#ffd21c;--k:#120c14">A</a><a href="#myths" title="Greek myths" aria-label="Greek myths" style="--c:#0a8f4c;--k:#fff">T</a><a href="#algorithm" title="Another essay" aria-label="Another essay" style="--c:#ff4fa0;--k:#120c14">A</a><a href="#books" title="The bookshelf" aria-label="The bookshelf" style="--c:#ff7a12;--k:#120c14">L</a><a href="#me" title="Me" aria-label="Me" style="--c:#c39bff;--k:#120c14">I</a><a href="#chickens" title="Chasing chickens" aria-label="Chasing chickens" style="--c:#5a0c2c;--k:#fff">E</a><a href="#horses" title="Horses" aria-label="Horses" style="--c:#b6f22a;--k:#120c14">V</a><a href="#water" title="Water" aria-label="Water" style="--c:#58c4ff;--k:#120c14">O</a><a href="#dancing" title="Dancing" aria-label="Dancing" style="--c:#2a1a9e;--k:#fff">O</a></div><span id="here" aria-hidden="true"></span></nav>
+<body class="at-home">
+<div class="ground" aria-hidden="true"><i class="disc"></i><i class="wash"></i></div>
+<div class="sheet" aria-hidden="true"><i class="disc"></i></div>
+<div class="word" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
 <main>
-<section class="open has-gl" id="top"><canvas class="gl" aria-hidden="true"></canvas>
-<a href="#numbers" class="" style=background:#1b3bff><span data-l="n"></span><b>Numbers</b></a><a href="#art-hoe" class="dots"><span data-l="a1"></span><b>Essay</b></a><a href="#myths" class="stripes"><span data-l="t"></span><b>Greek myths</b></a><a href="#algorithm" class="" style=background:#ff4fa0><span data-l="a2"></span><b>Essay</b></a><a href="#books" class="n3" style=background:#ff7a12><span data-l="l"></span><b>Books</b></a><a href="#me" class="n3 checks"><span data-l="i"></span><b>Me</b></a><a href="#chickens" class="n3" style=background:#5a0c2c><span data-l="e"></span><b>Chickens</b></a>
-<div class="txt"><h1><span class="sr">Natalie Voo. </span>Data by day. Books, horses and Greek myths by obsession.</h1><p>I’m Natalie. I make sense of data at Koalitix in the Netherlands, and everything else you see here is my own fault.</p></div>
-<a href="#horses" class="big" style=background:#b6f22a><span data-l="v" data-fit="2.95,3.9"></span><b>Horses</b></a><a href="#water" class="big" style=background:#58c4ff><span data-l="o1" data-fit="2.95,3.9"></span><b>Water</b></a><a href="#dancing" class="big rays"><span data-l="o2" data-fit="2.95,3.9"></span><b>Dancing</b></a>
+<section id="home" class="home">
+<h1 class="sr" tabindex="-1">Natalie Voo</h1>
+<nav class="objects" aria-label="Pages"><a href="#books" data-o="book" data-word="Books" style="--l:#8fc6ff" draggable="false"><span class="spot"></span><b>Books</b><i>72 since January 2025</i></a><a href="#essays" data-o="nib" data-word="Essays" style="--l:#ff93b8" draggable="false"><span class="spot"></span><b>Essays</b><i>Two so far</i></a><a href="#myths" data-o="amphora" data-word="Greek myths" style="--l:#8fe6c4" draggable="false"><span class="spot"></span><b>Greek myths</b><i>Nine retellings</i></a><a href="#me" data-o="boba" data-word="Me" style="--l:#ffb98c" draggable="false"><span class="spot"></span><b>Me</b><i>Data, Dutch, bubble tea</i></a><a href="#chickens" data-o="egg" data-word="Chickens" style="--l:#ffe06a" draggable="false"><span class="spot"></span><b>Chickens</b><i>A game I never won</i></a><a href="#loves" data-o="ball" data-word="Things I love" style="--l:#c5adff" draggable="false"><span class="spot"></span><b>Things I love</b><i>Horses, water, dancing</i></a></nav>
+<div class="foot"><p>I make sense of data at Koalitix in the Netherlands, and collect everything above on the side.</p><p class="links"><a href="mailto:natalievxr@gmail.com">natalievxr@gmail.com</a><a href="https://natalievoo.substack.com" rel="noopener">Substack</a><a href="https://www.goodreads.com/user/show/184573168-natalie-voo" rel="noopener">Goodreads</a><a href="https://github.com/natalievoo" rel="noopener">GitHub</a></p></div>
 </section>
 
-<section class="numbers has-gl" id="numbers"><canvas class="gl" aria-hidden="true"></canvas>
-<header><p class="huge" id="count">72</p><div><h2>books in two years, one block each.</h2><p id="numRead" aria-live="polite"></p></div></header>
-<div class="years"><div><h3>2025</h3><span data-l="year" data-year="2025" data-fit="7.1,3.5" data-turn=".25"></span><p class="months" aria-hidden="true"></p></div><div><h3>2026</h3><span data-l="year" data-year="2026" data-fit="7.1,3.5" data-turn=".25"></span><p class="months" aria-hidden="true"></p></div></div>
-</section>
-
-<section class="essay one has-gl" id="art-hoe" data-post="art-hoe"><canvas class="gl" aria-hidden="true"></canvas><span class="dots" data-l="a1" data-fit="3.3,4.7"></span><div><h2></h2><p class="blurb"></p><p><a class="btn" rel="noopener">Read it on Substack</a><time></time></p></div></section>
-
-<section class="myths has-gl" id="myths"><canvas class="gl" aria-hidden="true"></canvas><header><h2><span id="mythCount">Nine</span> of them are Greek myths, told again.</h2><p>Pick one up to find it on the shelf.</p></header><div id="mythRow"></div></section>
-
-<section class="essay two has-gl" id="algorithm" data-post="algorithmic"><canvas class="gl" aria-hidden="true"></canvas><div><h2></h2><p class="blurb"></p><p><a class="btn" rel="noopener">Read it on Substack</a><time></time></p></div><span data-l="a2" data-fit="3.3,4.7"></span></section>
-
-<section class="books" id="books" aria-label="Bookshelf">
-<div class="tabs" role="group" aria-label="Years" id="tabs"><span class="ind" id="ind"></span></div>
+<article id="books" class="page" data-light="#8fc6ff" hidden>
+<header class="hero"><div><h1 tabindex="-1">72 books</h1><p>Everything I’ve finished since January 2025. <span id="fives"></span> of them got five stars.</p></div><span class="spot" data-o="book"></span></header>
+<section class="room" id="room" aria-label="Bookshelf"><div class="tabs" role="group" aria-label="Years" id="tabs"><span class="ind" id="ind"></span></div>
 <div class="shelf" id="shelf"><div class="plank"></div><div class="stage" id="stage"></div></div>
 <button class="play" id="play" aria-label="Open this book"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 2v14M2 9h14"/></svg></button>
 <div class="cap" aria-live="polite"><div class="mask title" id="cTitle"></div><div class="mask" id="cWho"></div><div class="mask when" id="cWhen"></div></div>
 <button class="arrow l" id="prev" aria-label="Previous book"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="3"><path d="M10 2 3 9l7 7M3 9h22"/></svg></button>
 <button class="arrow r" id="next" aria-label="Next book"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="3"><path d="m16 2 7 7-7 7M23 9H1"/></svg></button>
 </section>
+<section class="tally"><h2>Month by month</h2><p id="read" aria-live="polite"></p><div id="years"></div></section>
+<a class="next" href="#essays"><span>Next</span><b>Essays</b></a>
+</article>
 
-<section class="me checks has-gl" id="me"><canvas class="gl" aria-hidden="true"></canvas><span data-l="i" data-fit="3.2,5"></span><div><h2>I run on bubble tea.</h2><p>By day I work with data at Koalitix. On the side I build small things.</p><p id="likes"></p><p>I’m learning Dutch too. A bit. Working on it.</p></div></section>
+<article id="essays" class="page" data-light="#ff93b8" hidden>
+<header class="hero"><div><h1 tabindex="-1">Essays</h1><p>We are made of what we spend our time on.</p></div><span class="spot" data-o="nib"></span></header><div id="posts"></div>
+<a class="next" href="#myths"><span>Next</span><b>Greek myths</b></a>
+</article>
 
-<section class="yard" id="chickens"><div><h2>Catch a chicken.</h2><p>When I was little, in my village in China, I spent whole afternoons chasing the chickens round the courtyard. I never caught a single one. Your turn.</p><p class="how">Arrow keys or WASD to run, or hold a finger where you want to go.</p></div>
-<div id="cabinet"><div class="hud" aria-live="polite"><span>Caught <b id="score">0</b></span><span><b id="time">45</b> seconds</span></div>
+<article id="myths" class="page" data-light="#8fe6c4" hidden>
+<header class="hero"><div><h1 tabindex="-1">Greek myths</h1><p>Nine of the 72 are Greek myths, told again. Pick one up to find it on the shelf.</p></div><span class="spot" data-o="amphora"></span></header><div id="myth"></div>
+<a class="next" href="#me"><span>Next</span><b>Me</b></a>
+</article>
+
+<article id="me" class="page" data-light="#ffb98c" hidden>
+<header class="hero"><div><h1 tabindex="-1">I run on bubble tea</h1><p>By day I work with data at Koalitix. On the side I build small things.</p><p id="likes"></p><p>I’m learning Dutch too. A bit. Working on it.</p><p><a class="btn" href="mailto:natalievxr@gmail.com">natalievxr@gmail.com</a></p></div><span class="spot" data-o="boba"></span></header>
+<a class="next" href="#chickens"><span>Next</span><b>Chickens</b></a>
+</article>
+
+<article id="chickens" class="page" data-light="#ffe06a" hidden>
+<header class="hero"><div><h1 tabindex="-1">Catch a chicken</h1><p>When I was little, in my village in China, I spent whole afternoons chasing the chickens round the courtyard. I never caught a single one. Your turn.</p><p>Arrow keys or WASD to run, or hold a finger where you want to go.</p></div><span class="spot" data-o="egg"></span></header><section class="yard"><div id="cabinet"><div class="hud" aria-live="polite"><span>Caught <b id="score">0</b></span><span><b id="time">45</b> seconds</span></div>
 <div class="screen"><div id="stage-game"><canvas id="game" width="200" height="125" tabindex="0" aria-label="The courtyard. Use the arrow keys, or hold where you want to run."></canvas><div id="bubbles" aria-hidden="true"></div></div>
 <div class="overlay" id="intro"><p>They run faster than you, but they tire. Corner them by the well or the haystack.</p><button type="button" class="btn" id="start">Start</button></div>
 <div class="overlay" id="over" hidden><p class="big"><span id="final">0</span> caught</p><p id="verdict"></p><p>Your best is <span id="best">0</span>. Six-year-old me got 0.</p><button type="button" class="btn" id="again">Again</button></div></div></div></section>
+<a class="next" href="#loves"><span>Next</span><b>Things I love</b></a>
+</article>
 
-<section class="voo has-gl" aria-label="Horses, water and dancing"><canvas class="gl" aria-hidden="true"></canvas>
-<div id="horses" style="background:#b6f22a"><span data-l="v" data-fit="3.3,4.1"></span><h2>Horses.</h2></div><div id="water" style="background:#58c4ff"><span data-l="o1" data-fit="3.3,4.1"></span><h2>Water. I’m a Pisces.</h2></div><div id="dancing" class="rays"><span data-l="o2" data-fit="3.3,4.1"></span><h2>Dancing.</h2></div></section>
+<article id="loves" class="page" data-light="#c5adff" hidden>
+<div class="loves"><h1 class="sr" tabindex="-1">Things I love</h1><section><span class="spot" data-o="shoe"></span><h2>Horses</h2></section><section><span class="spot" data-o="pisces"></span><h2>Water</h2><p>I’m a Pisces.</p></section><section><span class="spot" data-o="ball"></span><h2>Dancing</h2></section></div>
+<a class="next" href="#books"><span>Next</span><b>Books</b></a>
+</article>
+
 </main>
-<footer><blockquote>We are made of what we spend our time on.</blockquote><a class="mail" href="mailto:natalievxr@gmail.com">natalievxr@gmail.com</a><nav aria-label="Elsewhere"><a href="https://natalievoo.substack.com" rel="noopener">Substack</a><a href="https://www.goodreads.com/user/show/184573168-natalie-voo" rel="noopener">Goodreads</a><a href="https://github.com/natalievoo" rel="noopener">GitHub</a></nav></footer>
+
+<nav class="bar" aria-label="Around the site"><a class="back" href="#home"><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M8 1 1 8l7 7M1 8h21"/></svg>Put it back</a><div class="dock"><a href="#books" data-thumb="book" title="Books" style="--l:#8fc6ff"><img alt="" width="56" height="56"><span>Books</span></a><a href="#essays" data-thumb="nib" title="Essays" style="--l:#ff93b8"><img alt="" width="56" height="56"><span>Essays</span></a><a href="#myths" data-thumb="amphora" title="Greek myths" style="--l:#8fe6c4"><img alt="" width="56" height="56"><span>Greek myths</span></a><a href="#me" data-thumb="boba" title="Me" style="--l:#ffb98c"><img alt="" width="56" height="56"><span>Me</span></a><a href="#chickens" data-thumb="egg" title="Chickens" style="--l:#ffe06a"><img alt="" width="56" height="56"><span>Chickens</span></a><a href="#loves" data-thumb="ball" title="Things I love" style="--l:#c5adff"><img alt="" width="56" height="56"><span>Things I love</span></a></div></nav>
 
 <div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Book"><button class="close btn" id="close">Close</button>
 <div class="copy"><div class="mask"><span id="dWho"></span></div><div class="mask"><h2 id="dTitle"></h2></div><div class="mask"><span id="dMeta"></span></div><div class="mask"><div class="note" id="dNote"></div></div><div class="mask"><a class="btn" id="dGo" href="#" rel="noopener">My Goodreads</a></div></div>
@@ -64,6 +80,6 @@
 <script src="data/writing.js"></script>
 <script src="js/shelf.js"></script>
 <script src="js/game.js"></script>
-<script src="js/letters.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>

@@ -1,0 +1,95 @@
+// Every object lives in one canvas and stands wherever its [data-o] spot is on the page, so it can travel between pages.
+import { THREE, make, studio, still } from './metal.js';
+const ORDER = ['book', 'nib', 'amphora', 'boba', 'egg', 'ball', 'shoe', 'pisces'];
+export default (cv, on) => {
+    const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
+    const env = studio(r), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, 10, 9000), light = { x: 0, y: 0, tx: 0, ty: 0 };
+    let W = 0, H = 0, items = {}, view = null, hot = null, held = null, last = 0, t = 0, sy = -1, dirty = 3, mx = -1e4, my = -1e4;
+    const build = () => ORDER.forEach((k, i) => {
+        const m = make[k](), inner = new THREE.Group(), g = new THREE.Group(); inner.add(m.o); g.add(inner); const b = new THREE.Box3().setFromObject(m.o), mats = new Set(); m.o.position.x -= (b.min.x + b.max.x) / 2; m.o.position.y -= (b.min.y + b.max.y) / 2; m.o.position.z -= (b.min.z + b.max.z) / 2;
+        const spinner = m.spin; m.o.traverse((o) => { if (o.material) { mats.add(o.material); o.material.envMap = env; o.material.userData.k ??= o.material.envMapIntensity; } });
+        scene.add(g); g.visible = false; items[k] = { k, i, g, inner, spinner, mats, w: b.max.x - b.min.x, h: b.max.y - b.min.y, x: 0, y: 0, vx: 0, vy: 0, s: 0, S: 0, tilt: 0, vt: 0, yaw: 0, vyaw: 0, h0: 0, dim: 0, mode: 'gone', wait: 0, spot: null, px: 0, py: 0 };
+    });
+    const thumbs = () => { const out = {}; r.setPixelRatio(1); r.setSize(144, 144, false); const c = new THREE.PerspectiveCamera(22, 1, .1, 50); c.position.z = 6.6; ORDER.forEach((k) => { const o = items[k]; o.g.visible = true; o.g.scale.setScalar(2.05 / Math.max(o.h, o.w)); r.render(scene, c); out[k] = cv.toDataURL(); o.g.visible = false; }); on.thumbs(out); };
+    const size = () => { W = document.documentElement.clientWidth; H = innerHeight; r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(W, H, false); cv.style.width = `${W}px`; cv.style.height = `${H}px`; cam.aspect = W / H; const z = H / 2 / Math.tan(11 * Math.PI / 180); cam.position.set(0, 0, z); cam.near = z * .3; cam.far = z * 2; cam.updateProjectionMatrix(); dirty = 3; };
+    // where a spot is, in viewport pixels: the object stands on its bottom edge
+    const at = (o) => { const b = o.spot.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.bottom, s: Math.min(b.height / o.h, b.width / o.w) }; };
+    const list = () => Object.values(items);
+
+    const api = {
+        freeze: () => Object.fromEntries(list().filter((o) => o.g.visible).map((o) => [o.k, { x: o.px, y: o.py, s: o.s }])),
+        go(v, was, first) {
+            view = v; hot = held = null; on.hover(null); const spots = [...v.querySelectorAll('[data-o]')]; let n = 0;
+            for (const o of list()) {
+                const e = spots.find((s) => s.dataset.o === o.k); o.link = e?.matches('a') ? e : null;
+                if (!e) { o.mode = o.g.visible && !still ? 'fall' : 'gone'; o.vy = -160 - o.i * 30; o.vt = (o.i % 2 ? 1 : -1) * 1.6; o.spot = null; continue; }
+                o.spot = e.matches('a') ? e.querySelector('.spot') : e; const a = at(o), p = was[o.k]; o.vx = o.vy = o.vt = 0; o.S = a.s; o.g.visible = true; o.wait = 0;
+                if (still) { o.x = o.y = o.tilt = 0; o.s = a.s; o.mode = 'rest'; continue; }
+                if (p && p.y < H * 1.3) { o.x = p.x - a.x; o.y = p.y - a.y; o.s = p.s; o.mode = 'rest'; o.vyaw = 7; }
+                else if (first && o.link) { o.x = 0; o.y = -a.y - 60 - (o.i * 7 % 5) * H * .09; o.s = a.s; o.mode = 'drop'; o.wait = .1 + n++ * .09; o.tilt = (o.i % 2 ? 1 : -1) * (.25 + o.i % 3 * .12); o.vt = 0; }
+                else { o.x = 0; o.y = H - a.y + a.s * o.h + 60; o.s = a.s; o.mode = 'rest'; o.tilt = 0; o.wait = n++ * .045; }
+            }
+            sy = -1; dirty = 3;
+        },
+        start() { size(); requestAnimationFrame((n) => { last = n; loop(n); }); },
+    };
+
+    // ─── Hands ───
+    const home = () => view?.id === 'home';
+    const over = (e) => { const a = e.target.closest?.('.objects a'); return a ? items[a.dataset.o] : null; };
+    const setHot = (o) => { if (o === hot) return; hot = o; on.hover(o ? o.k : null); if (o) o.vyaw += 2.4; dirty = 3; };
+    addEventListener('pointermove', (e) => { if (!W) return; // a mouse already moving while the page loads
+        mx = e.clientX; my = e.clientY; if (e.pointerType === 'mouse') { light.tx = (mx / W - .5) * 2; light.ty = (my / H - .5) * 2; }
+        if (held) { const o = held.o; if (Math.hypot(mx - held.x, my - held.y) > 8) held.moved = true; if (held.hero) { o.vyaw += (e.movementX || mx - held.lx) * .055; held.lx = mx; } else if (held.moved) { held.tx = mx - held.x + held.ox; held.ty = my - held.y + held.oy; } }
+        else if (home() && e.pointerType === 'mouse') setHot(over(e)); dirty = 3;
+    });
+    addEventListener('pointerdown', (e) => {
+        if (e.button) return; const o = over(e), s = e.target.closest?.('.page .spot'); if (o && home()) { held = { o, x: e.clientX, y: e.clientY, ox: o.x, oy: o.y, tx: o.x, ty: o.y }; setHot(o); } else if (s && items[s.dataset.o]) held = { o: items[s.dataset.o], hero: true, x: e.clientX, y: e.clientY, lx: e.clientX };
+        if (held) document.body.classList.add('holding');
+    });
+    let tossed = false; const drop = (e) => { if (!held) return; tossed = !!held.moved && !held.hero; const o = held.o; held = null; document.body.classList.remove('holding'); o.vx = Math.max(-2600, Math.min(2600, o.vx)); o.vy = Math.max(-2600, Math.min(2600, o.vy)); if (e.pointerType !== 'mouse') setHot(null); setTimeout(() => { tossed = false; }, 30); };
+    addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+    addEventListener('click', (e) => { if (tossed && over(e)) { e.preventDefault(); tossed = false; } }, true);
+    addEventListener('dragstart', (e) => over(e) && e.preventDefault());
+    document.querySelector('.objects').addEventListener('focusin', (e) => e.target.matches(':focus-visible') && setHot(items[e.target.closest('a').dataset.o])); document.querySelector('.objects').addEventListener('focusout', () => !held && setHot(null));
+    document.documentElement.addEventListener('pointerleave', () => !held && setHot(null));
+    addEventListener('resize', () => { if (W) size(); });
+
+    // ─── One step ───
+    function step(dt) {
+        let busy = false; const live = list().filter((o) => o.spot && home());
+        for (const o of list()) {
+            if (o.mode === 'gone') continue;
+            if (o.mode === 'fall') { o.vy += 5200 * dt; o.py += o.vy * dt; o.tilt += o.vt * dt; busy = true; if (o.py - o.s * o.h > H * 1.1) { o.mode = 'gone'; o.g.visible = false; } continue; }
+            const isHot = hot === o, grabbed = held?.o === o && !held.hero && held.moved; o.h0 += ((isHot ? 1 : 0) - o.h0) * Math.min(1, dt * 11); o.dim += ((hot && !isHot && home() ? 1 : 0) - o.dim) * Math.min(1, dt * 8);
+            if (o.wait > 0) { o.wait -= dt; busy = true; continue; }
+            if (grabbed) { const vx = (held.tx - o.x) * 16, vy = (held.ty - o.y) * 16; o.vx = vx; o.vy = vy; o.x += vx * dt; o.y += vy * dt; o.vt += -vx * .00022 * dt * 60; }
+            else if (o.mode === 'drop') { o.vy += 4600 * dt; o.y += o.vy * dt; if (o.y > 0) { o.y = 0; if (o.vy > 240) { o.vy *= -.3; o.vt += (o.tilt > 0 ? -1 : 1) * o.vy * -.004; } else { o.vy = 0; o.mode = 'rest'; } } }
+            else { const k = 150, c = 17; o.vx += (-k * o.x - c * o.vx) * dt; o.vy += (-k * o.y - c * o.vy) * dt; o.x += o.vx * dt; o.y += o.vy * dt; }
+            o.s += (o.S - o.s) * Math.min(1, dt * 9);
+            if (o.mode !== 'drop' || o.y > -4) { o.vt += (-90 * o.tilt - 9 * o.vt) * dt; } o.tilt += o.vt * dt;
+            o.vyaw += (-(held?.hero && held.o === o ? 0 : 26) * Math.sin(o.yaw) - 3.4 * o.vyaw) * dt; o.yaw += o.vyaw * dt;
+            if (Math.abs(o.vx) + Math.abs(o.vy) > 3 || Math.abs(o.x) + Math.abs(o.y) > .4 || Math.abs(o.vyaw) + Math.abs(o.vt) > .01 || Math.abs(o.S - o.s) > .02 || Math.abs((isHot ? 1 : 0) - o.h0) > .004) busy = true;
+        }
+        // thrown things knock into the others
+        for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) { const a = live[i], b = live[j]; if (a.mode !== 'rest' || b.mode !== 'rest' || (held?.o !== a && held?.o !== b && Math.abs(a.x) + Math.abs(b.x) + Math.abs(a.y) + Math.abs(b.y) < 30)) continue; const dx = b.px - a.px, dy = (b.py - b.s * b.h / 2) - (a.py - a.s * a.h / 2), d = Math.hypot(dx, dy) || 1, q = (Math.min(a.w, a.h) * a.s + Math.min(b.w, b.h) * b.s) * .46; if (d < q) { const f = (q - d) * 90 * dt * 6; if (held?.o !== a) { a.vx -= dx / d * f; a.vy -= dy / d * f; a.vt += .02 * f / 10; } if (held?.o !== b) { b.vx += dx / d * f; b.vy += dy / d * f; b.vt -= .02 * f / 10; } busy = true; } }
+        return busy;
+    }
+    function loop(n) {
+        requestAnimationFrame(loop); const dt = Math.min(.033, (n - last) / 1000); last = n; if (!view || document.hidden) return; t += dt;
+        const drift = still ? 0 : Math.sin(t * .35) * .22, lx = light.tx + drift, e = still ? 1 : Math.min(1, dt * 5), dl = Math.abs(lx - light.x) + Math.abs(light.ty - light.y); light.x += (lx - light.x) * e; light.y += (light.ty - light.y) * e;
+        const y = scrollY, moved = y !== sy; sy = y; const busy = step(dt / 2) | step(dt / 2), spinning = items.ball.g.visible && !still; if (spinning) items.ball.spinner.rotation.y = t * .16;
+        if (!busy && !moved && !dirty && dl < .002 && !(home() && !still) && !spinning) return; if (dirty) dirty--;
+        cv.style.transform = `translateY(${y}px)`; document.documentElement.style.setProperty('--turn', `${(light.x * 26).toFixed(2)}deg`);
+        for (const o of list()) {
+            if (o.mode === 'gone') { o.g.visible = false; continue; }
+            if (o.spot) { const a = at(o); o.S = a.s; if (o.mode === 'drop') o.s = a.s; o.px = a.x + o.x; o.py = a.y + o.y; }
+            const s = o.s * (1 + o.h0 * .07), cy = o.py - o.h * o.s / 2 - o.h0 * 16; o.g.visible = o.wait <= 0 && cy > -o.s * 2.4 && cy < H + o.s * 2.4; if (!o.g.visible) continue;
+            o.g.position.set(o.px - W / 2, H / 2 - cy, 0); o.g.scale.setScalar(s); o.g.rotation.z = o.tilt;
+            const near = o.h0 * Math.max(-1, Math.min(1, (mx - o.px) / (o.w * o.s))); o.inner.rotation.set(.1 + light.y * .1 - o.h0 * .06, o.yaw + light.x * .2 + near * .55, 0);
+            for (const m of o.mats) { m.envMapRotation.set(light.y * .35, light.x * 1.1 + o.h0 * .9 + o.i * .35, 0); m.envMapIntensity = m.userData.k * (1 + o.h0 * .35 - o.dim * .5); }
+        }
+        r.render(scene, cam);
+    }
+    build(); thumbs(); return api;
+};

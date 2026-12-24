@@ -1,14 +1,14 @@
 # natalievoo.github.io
 
-Two versions of the site, sharing the same content:
+Six metal and glass objects on a dark sheet of turned steel. Each one opens its own page.
 
-- `index.html`: Letters, ten 3D letters with one section each
-- `toybox.html`: Toybox, a pile of toys that open the sections
+- `index.html`, `style.css`: the page itself. Pages are plain hashes (`#books`, `#essays`, `#myths`, `#me`, `#chickens`, `#loves`)
+- `src/metal.js`: the objects and their surfaces. `src/table.js`: how they move. `src/site.js`: pages and content
+- `js/shelf.js`: the bookshelf. `js/game.js`: the chicken game
+- `data/`: content. Anything marked `sample: true` never shows
+- `covers/`: book covers. A book without one gets its title set on plain metal
 
-Content lives in `data/`. Anything marked `sample: true` never shows on the page.
-Book covers are in `covers/`. A book without a cover gets its title set on plain cloth.
-
-The 3D code is in `src/` (three.js, cannon-es) and is bundled into `js/`:
+To rebuild `js/site.js` after changing `src/`:
 
     npm install
     npm run build
