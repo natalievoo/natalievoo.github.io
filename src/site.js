@@ -26,7 +26,10 @@ $('#myth').append(...['stone-blind', 'atalanta', 'ithaca', 'house-of-odysseus', 
 }));
 const likes = window.ABOUT.likes.filter((l) => !['horses', 'water', 'being a Pisces', 'dancing', 'Greek myths', 'writing'].includes(l));
 $('#likes').textContent = `You’ll also find me into ${likes.slice(0, -1).join(', ')} and ${likes.at(-1)}.`;
-window.ChickenGame.mount($('#cabinet'));
+const world = $('#world'), game = window.ChickenGame.mount({ canvas: $('#game'), still, on: {
+    score(n) { $('#score').textContent = n; }, time(n) { $('#time').textContent = n; }, start() { $('#hint').classList.add('gone'); },
+    over(n, best) { $('#final').textContent = n; $('#best').textContent = best; $('#verdict').textContent = n === 0 ? 'Exactly as good as I was.' : n < 4 ? `${n} more than six-year-old me. She would be impressed.` : n < 9 ? 'The chickens are talking about you.' : 'The village has never seen anything like it.'; $('#over').hidden = false; $('#again').focus(); },
+} });
 
 // ─── Everything drawn waits for the typefaces ───
 const boot = () => {
@@ -34,32 +37,55 @@ const root = document.body, objects = $$('.objects a'), word = $('.word'), HOME 
 const bg = liquid($('#liquid'), still), ink = stickers({ canvas: $('#ink'), hits: $('.hits'), sheet: $('.liner'), still }), big = type($('#type'), still);
 root.classList.toggle('flat', !big); // no WebGL 2: the words stay as plain text
 const setWord = (t) => { word.dataset.t = t; big?.to(t); }, reword = () => { word.dataset.t = HOME; if (!big) return; big.home(word, HOME); big.warm(objects.map((a) => a.dataset.word)); };
+// Her story, one line to a row, every row pulled to the same width
+const story = $('.story'), tell = () => {
+    const rows = $$('span', story), share = [.62, .4, .55, .8, .42, 1.05, 1.1, 1.5], W = story.clientWidth, H = story.clientHeight, gap = Math.max(7, H * .019), cap = .72, tall = (H - gap * (rows.length - 1)) / share.reduce((a, b) => a + b); if (!W) return;
+    const wide = (e, st) => { e.style.fontStretch = `${st}%`; return e.offsetWidth / 100; }; rows.forEach((e) => { e.style.fontSize = '100px'; });
+    const ends = rows.map((e) => [wide(e, 50), wide(e, 150)]); let w = W, z; for (;; w *= .96) { z = rows.map((e, i) => Math.max(w / ends[i][1], Math.min(w / ends[i][0], share[i] * tall / cap))); if (w < W * .5 || z.reduce((a, b) => a + b * cap, 0) + gap * (rows.length - 1) <= H + 1) break; }
+    rows.forEach((e, i) => { let a = 50, b = 150; for (let n = 0; n < 8; n++) { const m = (a + b) / 2; wide(e, m) * z[i] > w ? b = m : a = m; } e.style.fontSize = `${z[i] = w / wide(e, a)}px`; }); story.style.setProperty('--w', `${w}px`);
+};
 const T = table($('#gl'), {
     hover(name) { const a = objects.find((x) => x.dataset.o === name); root.classList.toggle('hot', !!a); objects.forEach((x) => x.classList.toggle('on', x === a)); if (root.classList.contains('at-home')) setWord(a ? a.dataset.word : HOME); },
     thumbs(src) { $$('[data-thumb]').forEach((a) => { $('img', a).src = src[a.dataset.thumb]; }); },
-}, bg, ink, big);
+    world: () => game.size, dive(e, k) { story.style.cssText = e ? `transform:scale(${k.toFixed(4)});opacity:${Math.max(0, 1 - e * 2.6).toFixed(3)}` : ''; },
+}, bg, ink, big, $('#game'));
 
 // ─── Pages: the object you pick lights the room and comes with you ───
 const views = [$('#home'), ...$$('.page')]; let now = null;
-const titled = (fresh) => { if (!big || now === views[0]) return; const many = $('.loves', now); big.title(many || $('.hero > div', now), many ? $$('h2', many) : [$('h1', now)], now.dataset.light, fresh); };
+const titled = (fresh) => { if (now === views[0]) return; if (!big) { if (now.contains(story)) tell(); return; } const many = $('.loves', now); if (now.contains(story)) tell(); big.title(many || (now.contains(story) ? story : $('.hero > div', now)), many ? $$('h2', many) : now.contains(story) ? $$('span', story) : [$('h1', now)], now.dataset.light, fresh); };
 const centre = (a) => { const r = $('.spot', a).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .6]; };
+// Stepping into the courtyard, and back out. It has its own address, so the browser's back button works too.
+let inside = false, came = false; const page = document.documentElement;
+const playing = (on) => {
+    if (on === inside) return; inside = on; if (on) page.classList.add('playing'); $('#over').hidden = true; $('#hint').classList.remove('gone');
+    if (on) { game.enter(); T.zoom(1, () => { if (!inside) return; world.hidden = false; $('#game').focus({ preventScroll: true }); }); }
+    else { world.hidden = true; if (now.contains(story)) { game.demo(); T.zoom(0, () => { if (inside) return; page.classList.remove('playing'); $('#play-it').focus({ preventScroll: true }); }); } else page.classList.remove('playing'); }
+};
+const leave = () => { if (came) { came = false; history.back(); } else location.replace('#chickens'); };
+$('#play-it').addEventListener('click', () => { came = true; location.hash = '#yard'; }); $('#out').addEventListener('click', leave); $('#leave').addEventListener('click', leave);
+$('#again').addEventListener('click', () => { $('#over').hidden = true; $('#hint').classList.remove('gone'); game.again(); $('#game').focus({ preventScroll: true }); });
 function route() {
     const id = decodeURIComponent(location.hash.slice(1)); if (byId[id]) wanted = id;
-    const v = views.find((x) => x.id === (byId[id] ? 'books' : id)) || views[0], home = v === views[0], first = !now;
+    const yard = id === 'yard', v = views.find((x) => x.id === (byId[id] ? 'books' : yard ? 'chickens' : id)) || views[0], home = v === views[0], first = !now;
     if (v !== now) {
         const from = now, anchor = !home && objects.find((a) => a.hash === `#${v.id}`), back = from && home && objects.find((a) => a.hash === `#${from.id}`), before = T.freeze(), left = anchor && from === views[0] ? centre(anchor) : null;
+        if (!yard) { inside = false; page.classList.remove('playing'); world.hidden = true; }
         bg.hot(null); views.forEach((x) => { x.hidden = x !== v; }); now = v; scrollTo({ top: 0, behavior: 'instant' });
-        root.classList.toggle('at-home', home); root.classList.remove('hot'); if (!home) root.style.setProperty('--l', v.dataset.light);
+        root.classList.toggle('at-home', home); page.classList.toggle('one', home || v.contains(story)); page.classList.remove('tucked'); v.contains(story) ? game.demo() : game.off(); root.classList.remove('hot'); if (!home) root.style.setProperty('--l', v.dataset.light);
         const at = back ? centre(back) : left; bg.page(home ? null : v.dataset.light, at?.[0], at?.[1], first); ink.go(v.id);
         $$('.dock a').forEach((a) => (a.hash === `#${v.id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
         document.title = home ? HOME : `${$('h1', v).textContent}, ${HOME}`;
         dispatchEvent(new Event('resize')); if (home) reword(); else titled(true); T.go(v, before, first); if (!first) (back || $('h1', v)).focus({ preventScroll: true });
     }
+    playing(yard);
     if (wanted) { shelf.show(wanted); wanted = null; requestAnimationFrame(() => $('#room').scrollIntoView({ behavior: still ? 'auto' : 'smooth' })); }
 }
 addEventListener('hashchange', route); reroute = route;
-addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (ink.isOpen()) ink.close(); else if (now !== views[0] && !document.documentElement.classList.contains('detail-on')) location.hash = '#home'; });
-let rw = innerWidth, rh = innerHeight; addEventListener('resize', () => { if (innerWidth === rw && (innerHeight === rh || now !== views[0])) return; rw = innerWidth; rh = innerHeight; now === views[0] ? reword() : titled(false); });
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (ink.isOpen()) ink.close(); else if (inside) leave(); else if (now !== views[0] && !document.documentElement.classList.contains('detail-on')) location.hash = '#home'; });
+addEventListener('resize', () => game.mode !== 'off' && game.fit());
+// The menu steps aside as you read down and comes back when you scroll up
+let sy = 0; addEventListener('scroll', () => { const y = scrollY, d = y - sy; if (Math.abs(d) < 6 && y > 8) return; sy = y; page.classList.toggle('tucked', d > 0 && y > 90); page.classList.toggle('over', y > 40); }, { passive: true });
+let rw = innerWidth, rh = innerHeight; addEventListener('resize', () => { if (innerWidth === rw && (innerHeight === rh || !page.classList.contains('one'))) return; rw = innerWidth; rh = innerHeight; now === views[0] ? reword() : titled(false); });
 route(); T.start();
 };
 const fonts = [['900 80px Anybody', 'Natalie72'], ['800 80px Anybody', 'Natalie72'], ['900 80px "Noto Serif SC"', '福中鄔']].map((f) => document.fonts.load(...f));

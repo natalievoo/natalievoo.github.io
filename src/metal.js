@@ -1,6 +1,6 @@
 // Six objects and four small ones, all cut from the same family: steel, anodised metal, mirror and glass.
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'; import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 export { THREE };
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z), V2 = (x, y) => new THREE.Vector2(x, y);
@@ -83,6 +83,21 @@ export const make = {
         const g = new THREE.ExtrudeGeometry(s, { depth: .16, bevelEnabled: true, bevelSize: .06, bevelThickness: .1, bevelSegments: 12, curveSegments: 20 }); g.translate(0, 0, -.08);
         const P = g.attributes.position, N = g.attributes.normal, n = V(0, 0); for (let i = 0; i < P.count; i++) if (Math.abs(N.getZ(i)) > .95) { const x = P.getX(i), y = P.getY(i), r = Math.hypot(x, y / 1.14), k = (r - .75) * 3.6; n.set(x / r * k, y / r * k, Math.sign(N.getZ(i))).normalize(); N.setXYZ(i, n.x, n.y, n.z); } // the face reads as gently domed
         return { o: G(G(M(g, oil('#f1e6f7', { roughness: .1, iridescenceThicknessRange: [300, 300] })))), h: 2.2, w: 2 };
+    },
+    // the same egg, but with the courtyard running inside it
+    pet(screen) {
+        const egg = (s, dx = 0) => { const p = []; for (let i = 0; i < 180; i++) { const a = i / 180 * Math.PI * 2, y = Math.sin(a); p.push(V2(Math.cos(a) * (.93 - y * .1) * s - dx, y * 1.13 * s)); } return new THREE.Shape(p); }, slab = (sh, d, b, n = 4) => toCreasedNormals(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: n, curveSegments: 40 }), .7);
+        const wrap = (g) => { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i += 3) { const a = [0, 1, 2].map((j) => Math.atan2(p.getY(i + j), p.getX(i + j))); if (Math.max(...a) - Math.min(...a) > 3) a.forEach((v, j) => { if (v < 0) a[j] = v + Math.PI * 2; }); a.forEach((v, j) => uv.setXY(i + j, v * 6 / (Math.PI * 2), p.getZ(i + j) - Math.hypot(p.getX(i + j), p.getY(i + j)))); } return g; }; // the hammering follows the rim round
+        const rr = (C, w, h, q, x = -w / 2, y = -h / 2) => { const s = new C(); s.moveTo(x + q, y); s.lineTo(x + w - q, y); s.quadraticCurveTo(x + w, y, x + w, y + q); s.lineTo(x + w, y + h - q); s.quadraticCurveTo(x + w, y + h, x + w - q, y + h); s.lineTo(x + q, y + h); s.quadraticCurveTo(x, y + h, x, y + h - q); s.lineTo(x, y + q); s.quadraticCurveTo(x, y, x + q, y); return s; };
+        const gold = metal('#ffd45e', { bumpMap: hammered(1, 1), bumpScale: 4, roughness: .12 }), steel = metal('#f1f1f6', { roughness: .27 }), red = metal('#f0402c', { roughness: .17 }), bright = metal('#f4f5fa', { roughness: .07 }), dark = metal('#22242c', { roughness: .22 }), SY = .24, sw = 1.1, sh = .84;
+        const frame = rr(THREE.Shape, sw + .2, sh + .2, .15); frame.holes.push(rr(THREE.Path, sw - .02, sh - .02, .07));
+        const map = new THREE.CanvasTexture(screen); map.colorSpace = THREE.SRGBColorSpace; map.generateMipmaps = false; map.minFilter = map.magFilter = THREE.LinearFilter; const lit = new THREE.MeshBasicMaterial({ map, toneMapped: false }); lit.userData.raw = true;
+        const cover = M(new THREE.PlaneGeometry(sw, sh), glass({ opacity: .1, envMapIntensity: 1.1, side: THREE.FrontSide }), [0, SY, .425]); cover.renderOrder = 3; const pane = M(new THREE.PlaneGeometry(sw, sh), lit, [0, SY, .36]);
+        const start = metal('#ff5a48', { roughness: .16, emissive: '#ff2a1a', emissiveIntensity: .5 }), dome = (q, mat, x, y, h = .05) => G(M(new THREE.TorusGeometry(q + .025, .022, 16, 48), bright, [x, y, .37]), (() => { const o = M(new THREE.SphereGeometry(q, 40, 20, 0, 7, 0, Math.PI / 2), mat, [x, y, .36], [Math.PI / 2, 0, 0]); o.scale.y = h / q * 1.6; return o; })());
+        const cross = new THREE.Shape(); const a = .062, b = .185; [[-a, b], [a, b], [a, a], [b, a], [b, -a], [a, -a], [a, -b], [-a, -b], [-a, -a], [-b, -a], [-b, a], [-a, a]].forEach(([x, y], i) => cross[i ? 'lineTo' : 'moveTo'](x, y));
+        const mark = tex(256, 256, (x, w) => { x.clearRect(0, 0, w, w); x.fillStyle = '#24262e'; x.font = '900 190px "Noto Serif SC", serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('鄔', w / 2, w / 2 + 8); }); const name = new THREE.MeshBasicMaterial({ map: mark, transparent: true, depthWrite: false }); name.userData.raw = true;
+        const g = G(M(wrap(slab(egg(1), .34, .2, 16)), gold, [0, 0, -.22]), M(slab(egg(.79), .03, .02), steel, [0, 0, .29]), M(slab(frame, .05, .022, 5), red, [0, SY, .36]), pane, cover, M(slab(cross, .05, .018), red, [-.36, -.52, .35]), dome(.135, start, .4, -.47), dome(.062, bright, .17, -.65), M(new THREE.PlaneGeometry(.17, .17), name, [0, -.79, .345]), M(new THREE.TorusGeometry(.12, .032, 20, 48), bright, [0, 1.200, .02]), M(new THREE.CylinderGeometry(.09, .13, .09, 32), bright, [0, 1.110, .02]));
+        for (let i = 0; i < 3; i++) g.add(M(new THREE.CapsuleGeometry(.012, .1, 4, 12), dark, [.02 + i * .05 - .07, -.42, .345], [0, 0, -.35])); return { o: G(g), pane, cover: cover.material, start, map, sw, sh };
     },
     pisces() {
         const m = oil('#bfe6ff', { roughness: .07, iridescenceThicknessRange: [420, 420] }), arc = (s) => [...Array(13)].map((_, i) => { const a = (i / 12 - .5) * 2.1; return V(s * (.98 - Math.cos(a) * .74), Math.sin(a) * 1.1); }), caps = [];
