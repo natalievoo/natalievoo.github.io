@@ -64,6 +64,31 @@ export const make = {
         const straw = G(M(new THREE.CylinderGeometry(.095, .095, 2.7, 40, 1, true), metal('#ffcfae', { side: THREE.DoubleSide, roughness: .1 }))); straw.position.set(.1, .42, 0); straw.rotation.z = -.13;
         g.add(pearls, straw, tea, cup, lid, M(new THREE.TorusGeometry(.755, .035, 20, 96), rim, [0, .7, 0], [Math.PI / 2, 0, 0]), M(new THREE.TorusGeometry(.45, .03, 16, 96), rim, [0, -.98, 0], [Math.PI / 2, 0, 0])); return { o: G(g), h: 2.8, w: 1.55, base: -1.02 };
     },
+    // the same drink, made to be drunk: every sip sends pearls up the straw and out
+    cup() {
+        const N = 33, q = .108, g = new THREE.Group(), rim = metal('#eceaf0', { roughness: .08 }), wide = (y) => .455 + (y + .95) / 1.41 * .2, TOP = .46, LOW = -.93;
+        const brew = (y) => lathe([[0, -.95], [.455, -.95], [wide(y), y], [wide(y) - .02, y + .012], [0, y + .012]], 72, 0);
+        const tea = M(brew(TOP), new THREE.MeshPhysicalMaterial({ color: '#a8541f', roughness: .16, transparent: true, opacity: .7, clearcoat: 1, clearcoatRoughness: .05, depthWrite: false, emissive: '#a8480f', emissiveIntensity: .75, envMapIntensity: .55 })); tea.renderOrder = 2;
+        const wall = M(lathe([[.44, -1], [.5, -.96], [.72, .62], [.76, .66], [.76, .7], [.7, .7]], 96, 0), glass({ opacity: .26, envMapIntensity: 3 })); wall.renderOrder = 4; const lid = M(new THREE.SphereGeometry(.72, 64, 24, 0, 7, 0, Math.PI / 2), glass({ opacity: .15, envMapIntensity: 2.4 }), [0, .7, 0]); lid.scale.y = .72; lid.renderOrder = 5;
+        const straw = M(new THREE.CylinderGeometry(.128, .128, 2.75, 48, 1, true), glass({ color: '#ff3f8e', opacity: .55, envMapIntensity: 2.2, roughness: .06 }), [.1, .44, 0], [0, 0, -.13]); straw.renderOrder = 3; const lip = M(new THREE.TorusGeometry(.128, .014, 12, 48), rim, [.1 + 1.375 * Math.sin(.13), .44 + 1.375 * Math.cos(.13), 0], [Math.PI / 2, .13, 0]);
+        const foot = V(.1 - 1.3 * Math.sin(.13), .44 - 1.3 * Math.cos(.13)), mouth = V(.1 + 1.4 * Math.sin(.13), .44 + 1.4 * Math.cos(.13));
+        const pearls = new THREE.InstancedMesh(new THREE.SphereGeometry(q, 32, 24), metal('#3a2430', { roughness: .08, envMapIntensity: 1.5 }), N), m = new THREE.Matrix4(), rest = []; pearls.frustumCulled = false; pearls.renderOrder = 1;
+        for (const [y, n, a] of [[-.835, 9, .335], [-.83, 4, .15], [-.65, 9, .36], [-.64, 4, .15], [-.46, 7, .37]]) for (let i = 0; i < n; i++) { const t = i / n * 6.283 + y * 9; rest.push(V(Math.cos(t) * a, y + Math.sin(i * 5.1) * .025, Math.sin(t) * a)); } rest.reverse(); // the top of the pile goes first
+        const at = rest.map((p) => ({ p: p.clone(), k: 1, t: -1, wait: 0, go: null })), put = () => { at.forEach((b, i) => { m.makeScale(b.k, b.k, b.k); m.setPosition(b.p); pearls.setMatrixAt(i, m); }); pearls.instanceMatrix.needsUpdate = true; }; put();
+        let level = TOP, want = TOP, left = N; const ease = (u) => u * u * (3 - 2 * u), a = V(0, 0), b0 = V(0, 0);
+        const o = G(g); g.add(pearls, straw, lip, tea, wall, lid, M(new THREE.TorusGeometry(.755, .035, 20, 96), rim, [0, .7, 0], [Math.PI / 2, 0, 0]), M(new THREE.TorusGeometry(.45, .03, 16, 96), rim, [0, -.98, 0], [Math.PI / 2, 0, 0]));
+        return { o, busy: () => at.some((b) => b.t >= 0) || Math.abs(level - want) > .002, get left() { return left; },
+            sip(n, of, done) { for (let i = 0; i < 3 && left; i++) { const b = at[N - left--]; b.t = 0; b.wait = i * .1; b.go = 'up'; b.done = i ? null : done; } want = TOP + (LOW - TOP) * n / of; },
+            fill(quick) { left = N; want = TOP; at.forEach((b, i) => { b.p.copy(rest[i]); b.k = 1; b.done = null; b.t = quick ? -1 : 0; b.go = 'in'; b.wait = (N - i) * .018; b.v = 0; if (!quick) b.p.y += 2.6; }); if (quick) level = TOP; put(); },
+            drain(n, of) { while (left > N - n * 3 && left) { const b = at[N - left--]; b.k = 0; b.t = -1; } level = want = TOP + (LOW - TOP) * n / of; tea.geometry.dispose(); tea.geometry = brew(level); tea.visible = level > LOW + .02; put(); },
+            step(dt, target) { // target: where the word is, in the cup's own space
+                if (Math.abs(level - want) > .002) { level += (want - level) * Math.min(1, dt * 4.5); tea.geometry.dispose(); tea.geometry = brew(level); tea.visible = level > LOW + .02; }
+                at.forEach((b, i) => { if (b.t < 0) return; if (b.wait > 0) { b.wait -= dt; return; } b.t += dt;
+                    if (b.go === 'in') { b.v += 16 * dt; b.p.y -= b.v * dt; if (b.p.y <= rest[i].y) { if (b.v > 1.6) { b.p.y = rest[i].y; b.v *= -.22; } else { b.p.copy(rest[i]); b.t = -1; } } return; }
+                    const t = b.t; if (t < .22) b.p.lerpVectors(rest[i], foot, ease(t / .22)); else if (t < .62) { const u = (t - .22) / .4; b.p.lerpVectors(foot, mouth, u * (.55 + .45 * u)); } else { const u = Math.min(1, (t - .62) / .5); a.copy(mouth).addScaledVector(b0.subVectors(mouth, foot).normalize(), .55); const v = 1 - u; b.p.set(0, 0, 0).addScaledVector(mouth, v * v).addScaledVector(a, 2 * v * u).addScaledVector(target, u * u); b.k = 1 - .45 * u; if (u >= 1) { b.k = 0; b.t = -1; b.done?.(); b.done = null; } } });
+                put();
+            } };
+    },
     // the one that got away left an egg
     egg() {
         const p = []; for (let i = 0; i <= 64; i++) { const t = i / 64 * Math.PI, y = -Math.cos(t); p.push([Math.max(0, Math.sin(t) * (.74 - .13 * y)), y * .98 + .22]); }

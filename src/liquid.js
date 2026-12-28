@@ -42,6 +42,7 @@ export default (cv, still) => {
         hot(c, x, y) { wantHot = c ? 1 : 0; if (c) { st.hotC = rgb(c); st.cx = x / H; st.cy = y / H; st.d = 0; st.k = 1; } },
         page(c, x, y, now) { if (c) { st.light0 = want ? st.light : rgb(c); st.light = rgb(c); st.mixK = want ? 0 : 1; } want = c ? 1 : 0; if (x != null) { st.cx = x / H; st.cy = y / H; } if (now) { st.page = pageK = want; st.mixK = 1; } },
         move(x, y) { const a = x / H, b = y / H; if (st.mx > -5) { st.sx += (a - st.mx) * .5; st.sy += (b - st.my) * .5; const l = Math.hypot(st.sx, st.sy); if (l > .22) { st.sx *= .22 / l; st.sy *= .22 / l; } } st.mx = a; st.my = b; },
+        pulse(x, y) { st.cx = x / H; st.cy = y / H; st.d = 0; st.k = 1; },
         moving: () => Math.abs(pageK - want) > .001 || st.mixK < 1,
         frame(dt) {
             if (!still) st.t += dt; st.d += dt; const f = Math.exp(-dt * 2.6); st.sx *= f; st.sy *= f; st.hot = still ? wantHot : lerp(st.hot, wantHot, Math.min(1, dt * 4)); st.mixK = still ? 1 : Math.min(1, st.mixK + dt * 1.6);

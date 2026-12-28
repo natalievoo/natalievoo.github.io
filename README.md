@@ -8,6 +8,7 @@ Six metal and glass objects over slow liquid colour that they reflect. Each one 
 - `src/view.js`: the size everything is drawn at, steady on phones while the browser bars slide
 - `src/art.js`, `src/stickers.js`: the stickers. Each visitor's stickers are kept only in their own browser
 - `js/shelf.js`: the bookshelf. `js/game.js`: the chicken game. It runs small on the console's screen (`pet` in `src/metal.js`) and fills the window once you step in
+- The Me page is a cup you drink from (`cup` in `src/metal.js`); what comes up the straw is the `FUEL` list in `src/site.js`
 - `data/`: content. Anything marked `sample: true` never shows
 - `covers/`: book covers. A book without one gets its title set on plain metal
 

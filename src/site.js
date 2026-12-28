@@ -24,8 +24,6 @@ $('#myth').append(...['stone-blind', 'atalanta', 'ithaca', 'house-of-odysseus', 
     k.onpointermove = (e) => { if (e.pointerType !== 'mouse' || still) return; const r = k.getBoundingClientRect(); c.style.setProperty('--rx', `${(.4 - (e.clientY - r.top) / r.height) * 16}deg`); c.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 26}deg`); c.style.setProperty('--gx', `${(e.clientX - r.left) / r.width * 100}%`); };
     k.onpointerleave = () => ['--rx', '--ry'].forEach((v) => c.style.removeProperty(v)); return k;
 }));
-const likes = window.ABOUT.likes.filter((l) => !['horses', 'water', 'being a Pisces', 'dancing', 'Greek myths', 'writing'].includes(l));
-$('#likes').textContent = `You’ll also find me into ${likes.slice(0, -1).join(', ')} and ${likes.at(-1)}.`;
 const world = $('#world'), game = window.ChickenGame.mount({ canvas: $('#game'), still, on: {
     score(n) { $('#score').textContent = n; }, time(n) { $('#time').textContent = n; }, start() { $('#hint').classList.add('gone'); },
     over(n, best) { $('#final').textContent = n; $('#best').textContent = best; $('#verdict').textContent = n === 0 ? 'Exactly as good as I was.' : n < 4 ? `${n} more than six-year-old me. She would be impressed.` : n < 9 ? 'The chickens are talking about you.' : 'The village has never seen anything like it.'; $('#over').hidden = false; $('#again').focus(); },
@@ -37,7 +35,7 @@ const root = document.body, objects = $$('.objects a'), word = $('.word'), HOME 
 const bg = liquid($('#liquid'), still), ink = stickers({ canvas: $('#ink'), hits: $('.hits'), sheet: $('.liner'), still }), big = type($('#type'), still);
 root.classList.toggle('flat', !big); // no WebGL 2: the words stay as plain text
 const setWord = (t) => { word.dataset.t = t; big?.to(t); }, reword = () => { word.dataset.t = HOME; if (!big) return; big.home(word, HOME); big.warm(objects.map((a) => a.dataset.word)); };
-const story = $('.story');
+const story = $('#chickens .story');
 const T = table($('#gl'), {
     hover(name) { const a = objects.find((x) => x.dataset.o === name); root.classList.toggle('hot', !!a); objects.forEach((x) => x.classList.toggle('on', x === a)); if (root.classList.contains('at-home')) setWord(a ? a.dataset.word : HOME); },
     thumbs(src) { $$('[data-thumb]').forEach((a) => { $('img', a).src = src[a.dataset.thumb]; }); },
@@ -46,7 +44,7 @@ const T = table($('#gl'), {
 
 // ─── Pages: the object you pick lights the room and comes with you ───
 const views = [$('#home'), ...$$('.page')]; let now = null;
-const titled = (fresh) => { if (!big || now === views[0]) return; const many = $('.loves', now); big.title(many || (now.contains(story) ? story : $('.hero > div', now)), many ? $$('h2', many) : now.contains(story) ? [$('.punch', story)] : [$('h1', now)], now.dataset.light, fresh); };
+const titled = (fresh) => { if (!big || now === views[0]) return; const many = $('.loves', now), tale = $('.story', now), punch = tale && $('.punch', tale); big.title(many || tale || $('.hero > div', now), many ? $$('h2', many) : tale ? (punch.children.length ? [...punch.children] : [punch]) : [$('h1', now)], now.dataset.light, fresh); };
 const centre = (a) => { const r = $('.spot', a).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .6]; };
 // Stepping into the courtyard, and back out. It has its own address, so the browser's back button works too.
 let inside = false, came = false; const page = document.documentElement;
@@ -58,6 +56,14 @@ const playing = (on) => {
 const leave = () => { if (came) { came = false; history.back(); } else location.replace('#chickens'); };
 $('#play-it').addEventListener('click', () => { came = true; location.hash = '#yard'; }); $('#out').addEventListener('click', leave); $('#leave').addEventListener('click', leave);
 $('#again').addEventListener('click', () => { $('#over').hidden = true; $('#hint').classList.remove('gone'); game.again(); $('#game').focus({ preventScroll: true }); });
+// ─── Me: every sip of the tea sends a few pearls up the straw, and they land as the next thing I run on ───
+const FUEL = [['bubble tea'], ['languages', 'Dutch is the next one. Een beetje, so far.'], ['Greek myths', `Nine of the ${BOOKS.length} books I’ve finished since January 2025.`], ['horses'], ['water', 'I’m a Pisces.'], ['writing', 'The essays are on Substack.'], ['dancing'], ['making things', 'Small ones, on the side.'], ['good books', `${BOOKS.length} since January 2025. ${BOOKS.filter((b) => b.stars === 5).length} of them got five stars.`], ['the gym'], ['travelling'], ['people']];
+const fuel = $('#fuel'), aside = $('#aside'), LAST = FUEL.length - 1; let sips = 0, shown = 0;
+const pour = (n) => { if (shown === n) return; shown = n; fuel.textContent = `${FUEL[n][0]}.`; aside.textContent = FUEL[n][1] || ''; if (now.id !== 'me') return; big?.swap([...$('.punch', now).children]); const b = fuel.getBoundingClientRect(); if (!still) bg.pulse(b.left + b.width / 2, b.top + b.height / 2); };
+$('#sip').addEventListener('click', () => {
+    if (sips === LAST) { sips = 0; T.cup.fill(still); pour(0); } else { const n = ++sips; if (still) { T.cup.drain(n, LAST); pour(n); } else T.cup.sip(n, LAST, fuel, () => pour(n)); }
+    $('#sips').textContent = sips === LAST ? 'All gone. Another?' : sips ? 'And another' : 'Take a sip';
+});
 function route() {
     const id = decodeURIComponent(location.hash.slice(1)); if (byId[id]) wanted = id;
     const yard = id === 'yard', v = views.find((x) => x.id === (byId[id] ? 'books' : yard ? 'chickens' : id)) || views[0], home = v === views[0], first = !now;
@@ -65,7 +71,7 @@ function route() {
         const from = now, anchor = !home && objects.find((a) => a.hash === `#${v.id}`), back = from && home && objects.find((a) => a.hash === `#${from.id}`), before = T.freeze(), left = anchor && from === views[0] ? centre(anchor) : null;
         if (!yard) { inside = false; page.classList.remove('playing'); world.hidden = true; }
         bg.hot(null); $('meta[name=theme-color]').content = home ? '#141519' : v.dataset.light; views.forEach((x) => { x.hidden = x !== v; }); now = v; scrollTo({ top: 0, behavior: 'instant' });
-        root.classList.toggle('at-home', home); page.classList.toggle('one', home || v.contains(story)); page.classList.remove('tucked'); v.contains(story) ? game.demo() : game.off(); root.classList.remove('hot'); if (!home) root.style.setProperty('--l', v.dataset.light);
+        root.classList.toggle('at-home', home); page.classList.toggle('one', home || v.matches('.one')); page.classList.remove('tucked'); v.contains(story) ? game.demo() : game.off(); root.classList.remove('hot'); if (!home) root.style.setProperty('--l', v.dataset.light);
         const at = back ? centre(back) : left; bg.page(home ? null : v.dataset.light, at?.[0], at?.[1], first); ink.go(v.id);
         $$('.dock a').forEach((a) => (a.hash === `#${v.id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
         document.title = home ? HOME : `${$('h1', v).textContent}, ${HOME}`;

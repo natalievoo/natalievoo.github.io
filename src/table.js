@@ -3,7 +3,7 @@ import { THREE, make, studio, still } from './metal.js'; import { LIQUID } from 
 // the metal also sees the liquid in the background: the same maths, looked up along the reflection
 const liq = { uT: { value: 0 }, uTint: { value: new THREE.Color('#000') }, uGlow: { value: new THREE.Vector2(1, 0) } };
 const wet = (m) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, liq); s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', `uniform float uT; uniform vec3 uTint; uniform vec2 uGlow; ${LIQUID}\n${THREE.ShaderChunk.envmap_physical_pars_fragment.replace('return envMapColor.rgb * envMapIntensity;', 'float lh = liqH(reflectVec.xy * 1.9 + vec2(1.3 + reflectVec.z * .6, .4), uT); vec3 lf = liqFilm(lh, uT); float lb = pow(smoothstep(.25, .9, lh), 2.); return envMapColor.rgb * envMapIntensity + lf * lb * uGlow.x * (1. - .5 * roughness) + uTint * uGlow.y * (.35 + .65 * lh);')}`); }; };
-const ORDER = ['book', 'nib', 'amphora', 'boba', 'egg', 'ball', 'shoe', 'pisces', 'pet'], TWIN = { pet: 'egg', egg: 'pet' }; // the egg turns into the console and back
+const ORDER = ['book', 'nib', 'amphora', 'boba', 'egg', 'ball', 'shoe', 'pisces', 'pet', 'cup'], TWIN = { pet: 'egg', egg: 'pet', cup: 'boba', boba: 'cup' }; // the egg turns into the console and back
 export default (cv, on, bg, ink, big, screen) => {
     const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
     const env = studio(r), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, 10, 9000), light = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -13,8 +13,8 @@ export default (cv, on, bg, ink, big, screen) => {
         const spinner = m.spin; m.o.traverse((o) => { if (o.material && !o.material.userData.raw) { mats.add(o.material); o.material.envMap = env; wet(o.material); o.material.userData.k ??= o.material.envMapIntensity; } });
         scene.add(g); g.visible = false; items[k] = { k, i, g, inner, spinner, mats, w: b.max.x - b.min.x, h: b.max.y - b.min.y, x: 0, y: 0, vx: 0, vy: 0, s: 0, S: 0, tilt: 0, vt: 0, yaw: 0, vyaw: 0, h0: 0, dim: 0, mode: 'gone', wait: 0, spot: null, px: 0, py: 0, made: m };
     });
-    const zoom = { at: 0, to: 0, done: null, box: null, ox: 1 }; let near = false, nudge = 2.5;
-    const thumbs = () => { const out = {}; r.setPixelRatio(1); r.setSize(144, 144, false); const c = new THREE.PerspectiveCamera(22, 1, .1, 50); c.position.z = 6.6; ORDER.forEach((k) => { const o = items[k]; o.g.visible = true; o.g.scale.setScalar(2.42 / Math.max(o.h, o.w)); r.render(scene, c); out[k] = cv.toDataURL(); o.g.visible = false; }); on.thumbs(out); };
+    const zoom = { at: 0, to: 0, done: null, box: null, ox: 1 }; let near = false, nudge = 2.5, word = null; const aim = new THREE.Vector3();
+    const thumbs = () => { const out = {}; r.setPixelRatio(1); r.setSize(144, 144, false); const c = new THREE.PerspectiveCamera(22, 1, .1, 50); c.position.z = 6.6; ORDER.slice(0, 6).forEach((k) => { const o = items[k]; o.g.visible = true; o.g.scale.setScalar(2.42 / Math.max(o.h, o.w)); r.render(scene, c); out[k] = cv.toDataURL(); o.g.visible = false; }); on.thumbs(out); };
     const size = () => { win.measure(); W = win.w; H = win.h; r.setPixelRatio(ratio); ink.size(ratio); big?.size(ratio); bg.size(); r.setSize(W, H, false); cv.style.width = `${W}px`; cv.style.height = `${H}px`; cam.aspect = W / H; const z = H / 2 / Math.tan(11 * Math.PI / 180); cam.position.set(0, 0, z); cam.near = z * .3; cam.far = z * 2; cam.updateProjectionMatrix(); dirty = 3; };
     // where a spot is, in viewport pixels: the object stands on its bottom edge
     const at = (o) => { const b = o.spot.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.bottom, s: Math.min(b.height / o.h, b.width / o.w) }; };
@@ -37,6 +37,7 @@ export default (cv, on, bg, ink, big, screen) => {
             sy = -1; dirty = 3;
         },
         zoom(to, done) { zoom.to = to; zoom.done = done; if (still) zoom.at = to; dirty = 3; },
+        cup: { sip(n, of, el, done) { word = el; items.cup.made.sip(n, of, done); items.cup.vt -= .5; items.cup.vy += 130; items.cup.vyaw += 1.1; dirty = 3; }, fill(quick) { items.cup.made.fill(quick); dirty = 3; }, drain(n, of) { items.cup.made.drain(n, of); dirty = 3; } },
         start() { size(); requestAnimationFrame((n) => { last = n; loop(n); }); },
     };
 
@@ -47,7 +48,7 @@ export default (cv, on, bg, ink, big, screen) => {
     addEventListener('pointermove', (e) => { if (!W) return; if (e.pointerType === 'mouse' || held) bg.move(e.clientX, e.clientY); // W is 0 while the page loads
         mx = e.clientX; my = e.clientY; if (e.pointerType === 'mouse') { light.tx = (mx / W - .5) * 2; light.ty = (my / H - .5) * 2; }
         if (held) { const o = held.o; if (Math.hypot(mx - held.x, my - held.y) > 8) held.moved = true; if (held.hero) { o.vyaw += (e.movementX || mx - held.lx) * .055; held.lx = mx; } else if (held.moved) { held.tx = mx - held.x + held.ox; held.ty = my - held.y + held.oy; } }
-        else if (home() && e.pointerType === 'mouse') setHot(over(e)); if (e.pointerType === 'mouse') near = !!e.target.closest?.('.play-it'); dirty = 3;
+        else if (home() && e.pointerType === 'mouse') setHot(over(e)); if (e.pointerType === 'mouse') near = !!e.target.closest?.('button.spot'); dirty = 3;
     });
     addEventListener('pointerdown', (e) => {
         if (e.button) return; const o = over(e), s = e.target.closest?.('.page .spot'); if (o && home()) { held = { o, x: e.clientX, y: e.clientY, ox: o.x, oy: o.y, tx: o.x, ty: o.y }; setHot(o); } else if (s && items[s.dataset.o]) held = { o: items[s.dataset.o], hero: true, x: e.clientX, y: e.clientY, lx: e.clientX };
@@ -55,7 +56,7 @@ export default (cv, on, bg, ink, big, screen) => {
     });
     let tossed = false; const drop = (e) => { if (!held) return; tossed = !!held.moved; const o = held.o; held = null; document.body.classList.remove('holding'); o.vx = Math.max(-2600, Math.min(2600, o.vx)); o.vy = Math.max(-2600, Math.min(2600, o.vy)); if (e.pointerType !== 'mouse') setHot(null); setTimeout(() => { tossed = false; }, 30); };
     addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-    addEventListener('click', (e) => { if (tossed && (over(e) || e.target.closest?.('.play-it'))) { e.preventDefault(); tossed = false; } }, true);
+    addEventListener('click', (e) => { if (tossed && (over(e) || e.target.closest?.('button.spot'))) { e.preventDefault(); tossed = false; } }, true);
     addEventListener('dragstart', (e) => over(e) && e.preventDefault());
     document.querySelector('.objects').addEventListener('focusin', (e) => e.target.matches(':focus-visible') && setHot(items[e.target.closest('a').dataset.o])); document.querySelector('.objects').addEventListener('focusout', () => !held && setHot(null));
     document.documentElement.addEventListener('pointerleave', () => !held && setHot(null));
@@ -67,7 +68,7 @@ export default (cv, on, bg, ink, big, screen) => {
         for (const o of list()) {
             if (o.mode === 'gone') continue;
             if (o.mode === 'fall') { o.vy += 5200 * dt; o.py += o.vy * dt; o.tilt += o.vt * dt; busy = true; if (o.py - o.s * o.h > H * 1.1) { o.mode = 'gone'; o.g.visible = false; } continue; }
-            const isHot = hot === o || (o.k === 'pet' && near && !zoom.to), grabbed = held?.o === o && !held.hero && held.moved; o.h0 += ((isHot ? 1 : 0) - o.h0) * Math.min(1, dt * 11); o.dim += ((hot && !isHot && home() ? 1 : 0) - o.dim) * Math.min(1, dt * 8);
+            const isHot = hot === o || ((o.k === 'pet' || o.k === 'cup') && near && !zoom.to), grabbed = held?.o === o && !held.hero && held.moved; o.h0 += ((isHot ? 1 : 0) - o.h0) * Math.min(1, dt * 11); o.dim += ((hot && !isHot && home() ? 1 : 0) - o.dim) * Math.min(1, dt * 8);
             if (o.wait > 0) { o.wait -= dt; busy = true; continue; }
             if (grabbed) { const vx = (held.tx - o.x) * 16, vy = (held.ty - o.y) * 16; o.vx = vx; o.vy = vy; o.x += vx * dt; o.y += vy * dt; o.vt += -vx * .00022 * dt * 60; }
             else if (o.mode === 'drop') { o.vy += 4600 * dt; o.y += o.vy * dt; if (o.y > 0) { o.y = 0; if (o.vy > 240) { o.vy *= -.3; o.vt += (o.tilt > 0 ? -1 : 1) * o.vy * -.004; } else { o.vy = 0; o.mode = 'rest'; } } }
@@ -111,6 +112,10 @@ export default (cv, on, bg, ink, big, screen) => {
             o.g.position.set(o.px - W / 2, H / 2 - cy, 0); o.g.scale.setScalar(s); o.g.rotation.z = o.tilt;
             const near = o.h0 * Math.max(-1, Math.min(1, (mx - o.px) / (o.w * o.s))); o.inner.rotation.set(.1 + light.y * .1 - o.h0 * .06, o.yaw + light.x * .2 + near * .55, 0);
             for (const m of o.mats) { m.envMapRotation.set(light.y * .35, light.x * 1.1 + o.h0 * .9 + o.i * .35, 0); m.envMapIntensity = m.userData.k * (1 + o.h0 * .35 - o.dim * .5); }
+        }
+        const cup = items.cup; if (cup.g.visible) {
+            if (cup.made.busy()) { if (word) { const b = word.getBoundingClientRect(); cup.g.updateMatrixWorld(true); aim.set(b.left + Math.min(b.width, 420) * .5 - W / 2, H / 2 - b.top - b.height / 2, 0); cup.made.o.worldToLocal(aim); } cup.made.step(dt, aim); dirty = 3; }
+            else if (!still && !near && cup.mode === 'rest' && (nudge -= dt) < 0) { nudge = 5; cup.vt += 1.1; cup.vyaw += 1.2; }
         }
         if (items.pet.g.visible) dive(items.pet, raw < 400 ? raw / 1000 : .033);
         big?.frame(dt, st, light, list().filter((o) => o.spot && o.g.visible && home()).map((o) => [o.px, o.py - o.h * o.s / 2, o.w * o.s * .46, o.h * o.s * .48]));
