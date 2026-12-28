@@ -1,13 +1,13 @@
 // Every object lives in one canvas and stands wherever its [data-o] spot is on the page, so it can travel between pages.
-import { THREE, make, studio, still } from './metal.js'; import { LIQUID } from './liquid.js';
+import { THREE, make, studio, still } from './metal.js'; import { LIQUID } from './liquid.js'; import { view as win, touch } from './view.js';
 // the metal also sees the liquid in the background: the same maths, looked up along the reflection
 const liq = { uT: { value: 0 }, uTint: { value: new THREE.Color('#000') }, uGlow: { value: new THREE.Vector2(1, 0) } };
 const wet = (m) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, liq); s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', `uniform float uT; uniform vec3 uTint; uniform vec2 uGlow; ${LIQUID}\n${THREE.ShaderChunk.envmap_physical_pars_fragment.replace('return envMapColor.rgb * envMapIntensity;', 'float lh = liqH(reflectVec.xy * 1.9 + vec2(1.3 + reflectVec.z * .6, .4), uT); vec3 lf = liqFilm(lh, uT); float lb = pow(smoothstep(.25, .9, lh), 2.); return envMapColor.rgb * envMapIntensity + lf * lb * uGlow.x * (1. - .5 * roughness) + uTint * uGlow.y * (.35 + .65 * lh);')}`); }; };
 const ORDER = ['book', 'nib', 'amphora', 'boba', 'egg', 'ball', 'shoe', 'pisces', 'pet'], TWIN = { pet: 'egg', egg: 'pet' }; // the egg turns into the console and back
 export default (cv, on, bg, ink, big, screen) => {
-    const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
+    const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
     const env = studio(r), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, 10, 9000), light = { x: 0, y: 0, tx: 0, ty: 0 };
-    let ratio = Math.min(2, devicePixelRatio || 1), slow = 0, frames = 0, skip = 0, W = 0, H = 0, items = {}, view = null, hot = null, held = null, last = 0, t = 0, moving = false, sy = -1, dirty = 3, mx = -1e4, my = -1e4;
+    let ratio = Math.min(2, devicePixelRatio || 1), slow = 0, frames = 0, lazy = 33, idle = 0, rest = 0, W = 0, H = 0, items = {}, view = null, hot = null, held = null, last = 0, t = 0, moving = false, sy = -1, dirty = 3, mx = -1e4, my = -1e4;
     const build = () => ORDER.forEach((k, i) => {
         const m = make[k](screen), inner = new THREE.Group(), g = new THREE.Group(); inner.add(m.o); g.add(inner); const b = new THREE.Box3().setFromObject(m.o), mats = new Set(); m.o.position.x -= (b.min.x + b.max.x) / 2; m.o.position.y -= (b.min.y + b.max.y) / 2; m.o.position.z -= (b.min.z + b.max.z) / 2;
         const spinner = m.spin; m.o.traverse((o) => { if (o.material && !o.material.userData.raw) { mats.add(o.material); o.material.envMap = env; wet(o.material); o.material.userData.k ??= o.material.envMapIntensity; } });
@@ -15,7 +15,7 @@ export default (cv, on, bg, ink, big, screen) => {
     });
     const zoom = { at: 0, to: 0, done: null, box: null, ox: 1 }; let near = false, nudge = 2.5;
     const thumbs = () => { const out = {}; r.setPixelRatio(1); r.setSize(144, 144, false); const c = new THREE.PerspectiveCamera(22, 1, .1, 50); c.position.z = 6.6; ORDER.forEach((k) => { const o = items[k]; o.g.visible = true; o.g.scale.setScalar(2.42 / Math.max(o.h, o.w)); r.render(scene, c); out[k] = cv.toDataURL(); o.g.visible = false; }); on.thumbs(out); };
-    const size = () => { W = document.documentElement.clientWidth; H = innerHeight; r.setPixelRatio(ratio); ink.size(ratio); big?.size(ratio); bg.size(); r.setSize(W, H, false); cv.style.width = `${W}px`; cv.style.height = `${H}px`; cam.aspect = W / H; const z = H / 2 / Math.tan(11 * Math.PI / 180); cam.position.set(0, 0, z); cam.near = z * .3; cam.far = z * 2; cam.updateProjectionMatrix(); dirty = 3; };
+    const size = () => { win.measure(); W = win.w; H = win.h; r.setPixelRatio(ratio); ink.size(ratio); big?.size(ratio); bg.size(); r.setSize(W, H, false); cv.style.width = `${W}px`; cv.style.height = `${H}px`; cam.aspect = W / H; const z = H / 2 / Math.tan(11 * Math.PI / 180); cam.position.set(0, 0, z); cam.near = z * .3; cam.far = z * 2; cam.updateProjectionMatrix(); dirty = 3; };
     // where a spot is, in viewport pixels: the object stands on its bottom edge
     const at = (o) => { const b = o.spot.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.bottom, s: Math.min(b.height / o.h, b.width / o.w) }; };
     const list = () => Object.values(items);
@@ -59,7 +59,7 @@ export default (cv, on, bg, ink, big, screen) => {
     addEventListener('dragstart', (e) => over(e) && e.preventDefault());
     document.querySelector('.objects').addEventListener('focusin', (e) => e.target.matches(':focus-visible') && setHot(items[e.target.closest('a').dataset.o])); document.querySelector('.objects').addEventListener('focusout', () => !held && setHot(null));
     document.documentElement.addEventListener('pointerleave', () => !held && setHot(null));
-    addEventListener('resize', () => { if (W) size(); });
+    addEventListener('resize', () => { if (!W) return; if (!touch || win.measure()) size(); else dirty = 3; });
 
     // ─── One step ───
     function step(dt) {
@@ -85,18 +85,20 @@ export default (cv, on, bg, ink, big, screen) => {
     const D = () => cam.position.z, v3 = new THREE.Vector3();
     function dive(o, dt) {
         if (zoom.at !== zoom.to) { zoom.at = zoom.to > zoom.at ? Math.min(1, zoom.at + dt / 1.5) : Math.max(0, zoom.at - dt / 1.15); dirty = 3; if (zoom.at === zoom.to) { const f = zoom.done; zoom.done = null; f && requestAnimationFrame(f); } }
-        const { pane, cover, start, map, sw, sh } = o.made, u = zoom.at, e = u * u * u * (u * (u * 6 - 15) + 10), [gw, gh] = on.world(), d = D(); o.g.updateMatrixWorld(true); const a = pane.getWorldPosition(v3).clone(), f0 = d / (d - a.z), cx = a.x * f0, cy = a.y * f0, s0 = o.g.scale.x, need = Math.max(W, H * sw / sh) * 1.004;
+        const { pane, cover, start, map, sw, sh } = o.made, u = zoom.at, e = u * u * u * (u * (u * 6 - 15) + 10), [gw, gh] = on.world(), d = D(); o.g.updateMatrixWorld(true); const a = pane.getWorldPosition(v3).clone(), f0 = d / (d - a.z), cx = a.x * f0, cy = a.y * f0, s0 = o.g.scale.x, Hv = innerHeight, up = (H - Hv) / 2, need = Math.max(W, Hv * sw / sh) * 1.03;
         if (e > 0) {
-            const zs = a.clone().sub(o.g.position).z / s0, s1 = need * d / (sw * d + need * .4), s = s0 * (s1 / s0) ** e, q = 1 - e; o.g.rotation.z *= q; o.inner.rotation.x *= q; o.inner.rotation.y *= q; o.g.scale.setScalar(s); o.g.updateMatrixWorld(true); const b = pane.getWorldPosition(v3).clone(), f = d / (d - b.z); o.g.position.x += cx * q / f - b.x; o.g.position.y += cy * q / f - b.y;
-            const z1 = pane.getWorldPosition(v3).z, w = sw * s * d / (d - z1); if (u === 1) o.g.scale.multiplyScalar(need / w); on.dive(e, (s / s0) ** .55);
+            const zs = a.clone().sub(o.g.position).z / s0, s1 = need * d / (sw * d + need * .4), s = s0 * (s1 / s0) ** e, q = 1 - e; o.g.rotation.z *= q; o.inner.rotation.x *= q; o.inner.rotation.y *= q; o.g.scale.setScalar(s); o.g.updateMatrixWorld(true); const b = pane.getWorldPosition(v3).clone(), f = d / (d - b.z); o.g.position.x += cx * q / f - b.x; o.g.position.y += (cy * q + up * e) / f - b.y;
+            for (let i = 0; u === 1 && i < 3; i++) { o.g.scale.multiplyScalar(need * (d - pane.getWorldPosition(v3).z) / (sw * o.g.scale.x * d)); o.g.updateMatrixWorld(true); const h = pane.getWorldPosition(v3); o.g.position.x -= h.x; o.g.position.y += up * (d - h.z) / d - h.y; o.g.updateMatrixWorld(true); } // land exactly on the window
+            on.dive(e, (s / s0) ** .55);
         } else if (zoom.ox !== 0) on.dive(0, 1); zoom.ox = e;
-        const pw = sw * o.g.scale.x * d / (d - a.z), ph = pw * sh / sw, k = Math.min(Math.max(pw / gw, ph / gh), Math.max(W / gw, H / gh)), rx = pw / k / gw, ry = ph / k / gh, lift = .5 + .34 * (1 - e) * (gh > gw ? 1 : 0); map.repeat.set(rx, ry); map.offset.set((1 - rx) / 2, (1 - ry) * lift);
+        o.g.updateMatrixWorld(true); const pw = sw * o.g.scale.x * d / (d - pane.getWorldPosition(v3).z), ph = pw * sh / sw, k = Math.min(Math.max(pw / gw, ph / gh), Math.max(W / gw, Hv / gh)), rx = pw / k / gw, ry = ph / k / gh, lift = .5 + .34 * (1 - e) * (gh > gw ? 1 : 0); map.repeat.set(rx, ry); map.offset.set((1 - rx) / 2, (1 - ry) * lift);
         if (map.userData.w !== screen.width || map.userData.h !== screen.height) { map.dispose(); map.userData.w = screen.width; map.userData.h = screen.height; } map.needsUpdate = true; cover.opacity = .1 * (1 - e); cover.envMapIntensity *= 1 - e; start.emissiveIntensity = still ? .6 : .35 + (near ? .8 : .55) * (.5 + .5 * Math.sin(t * 5));
         if (!still && !near && !zoom.to && u === 0 && o.mode === 'rest' && (nudge -= dt) < 0) { nudge = 4.2; o.vt += 1.9; o.vy -= 210; o.vyaw += 1.3; } // it rocks now and then, like something about to hatch
     }
     function loop(n) {
-        requestAnimationFrame(loop); if (!view || document.hidden || (zoom.at === 1 && zoom.to === 1 && !zoom.done && !dirty)) { last = n; return; } const calm = !dirty && !held && !hot && scrollY === sy && !bg.moving() && !ink.busy() && !big?.moving() && !moving; if (calm && n - last < 28) return; // half speed when nothing but the liquid moves
+        requestAnimationFrame(loop); if (!view || document.hidden || (zoom.at === 1 && zoom.to === 1 && !zoom.done && !dirty)) { last = n; return; } const calm = dirty < 2 && !held && !hot && scrollY === sy && !bg.moving() && !ink.busy() && !big?.moving() && !moving; if (!calm) rest = n; if (calm && n - last < (touch && n - rest > 5000 ? 44 : 28)) return; // half speed when nothing but the liquid moves, and slower still on a phone left alone
         const raw = n - last, dt = Math.min(.033, raw / 1000); last = n; t += dt;
+        if (calm && raw < 200) { lazy = lazy * .95 + raw * .05; if (++idle > 60 && lazy > 58 && ratio > 1) { ratio = Math.max(1, ratio - .35); bg.scale(.42); size(); idle = 0; lazy = 33; } }
         if (!calm && raw < 200) { slow = slow * .95 + raw * .05; if (++frames > 70 && slow > 25 && ratio > 1) { ratio = Math.max(1, ratio - .35); bg.scale(.42); size(); frames = 0; slow = 16; } } // a slower machine gets a softer picture, not a jerky one
         const drift = still ? 0 : Math.sin(t * .35) * .22, lx = light.tx + drift, e = still ? 1 : Math.min(1, dt * 5), dl = Math.abs(lx - light.x) + Math.abs(light.ty - light.y); light.x += (lx - light.x) * e; light.y += (light.ty - light.y) * e;
         const y = scrollY, moved = y !== sy; sy = y; const busy = step(dt / 2) | step(dt / 2); moving = busy; bg.frame(dt); ink.frame(light.x, light.y, moved); liq.uT.value = bg.state.t; const st = bg.state, pg = st.page; liq.uGlow.value.set(1.5 - pg * .8, home() ? st.hot * .5 : pg * .42); liq.uTint.value.setRGB(...(home() ? st.hotC : st.light)); if (items.pet.g.visible || zoom.to) dirty = Math.max(dirty, 1); const spinning = items.ball.g.visible && !still; if (spinning) items.ball.spinner.rotation.y = t * .16;

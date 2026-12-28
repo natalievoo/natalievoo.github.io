@@ -1,7 +1,7 @@
 // Vinyl stickers that really bend: the sheet rolls round a cylinder as you pull its corner, comes away, and smooths back down where you press it.
 // Each visitor's stickers stay in their own browser.
 import * as THREE from 'three';
-import { ART, paint } from './art.js';
+import { ART, paint } from './art.js'; import { view as win } from './view.js';
 const KEY = 'natalie:stickers', TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const CURL = `
 uniform vec2 dir; uniform float fold, rad, bow, press; uniform vec2 bowDir; varying vec2 vUv; varying vec3 vN; varying float vZ, vBack;
@@ -27,8 +27,8 @@ const SV = `${CURL} uniform vec2 shade; void main() { vUv = uv; vec3 n; vec3 q =
 const SF = `uniform sampler2D map; uniform float soft, dark; varying vec2 vUv; varying float vZ; void main() { float a = texture2D(map, vUv, soft + vZ * 9.).a; gl_FragColor = vec4(0., 0., .02, a * dark * (1. - min(.55, vZ * 1.6))); }`;
 
 export default ({ canvas, hits, sheet, still }) => {
-    const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, 1, 0, -1, -2000, 2000), geo = new THREE.PlaneGeometry(1, 1, 44, 44), light = new THREE.Vector2(), art = {}, all = new Set();
-    let W = 0, H = 0, view = null, dirty = 2, active = null, blank = true; const base = () => (innerWidth < 760 ? 112 : 158);
+    const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, 1, 0, -1, -2000, 2000), geo = new THREE.PlaneGeometry(1, 1, 44, 44), light = new THREE.Vector2(), art = {}, all = new Set();
+    let W = 0, H = 0, view = null, dirty = 2, active = null, blank = true; const base = () => (Math.min(innerWidth, innerHeight * 1.4) < 760 ? 112 : 158);
     const texture = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
     const mk = (id) => {
         const a = art[id], u = { map: { value: a.map }, foil: { value: a.foil }, light: { value: light }, dir: { value: new THREE.Vector2(1, 0) }, fold: { value: 9 }, rad: { value: .12 }, bow: { value: 0 }, bowDir: { value: new THREE.Vector2(1, 0) }, press: { value: 0 }, shade: { value: new THREE.Vector2(.55, -.75) }, soft: { value: 2 }, dark: { value: .4 }, size: { value: 1 }, ghost: { value: 0 } };
@@ -37,7 +37,7 @@ export default ({ canvas, hits, sheet, still }) => {
     // ─── Making and keeping ───
     let z = 1; const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }, save = () => { try { localStorage.setItem(KEY, JSON.stringify([...all].filter((s) => s.stuck).map((s) => ({ i: s.id, v: s.view, x: +s.x.toFixed(4), y: +s.y.toFixed(4), r: +s.rot.toFixed(3) })))); } catch { /* storage blocked: they last until the page closes */ } count(); };
     const count = () => { sheet.querySelector('.clear').hidden = ![...all].some((s) => s.view === view && s.stuck); };
-    const put = (id, v, x, y, rot) => { const s = { id, view: v, x, y, rot, k: 1, lift: 0, lean: 0, order: z++, stuck: false, ...mk(id) }; scene.add(s.sh, s.m); s.hit = document.createElement('div'); s.hit.className = 'hit'; s.hit.setAttribute('role', 'img'); s.hit.setAttribute('aria-label', `Sticker: ${art[id].name}`); s.hit.title = 'Pull an edge to peel it. Double-click to throw it away.'; hits.append(s.hit); s.hit.addEventListener('pointerdown', (e) => grab(e, s)); s.hit.addEventListener('dblclick', () => toss(s)); all.add(s); dirty = 3; return s; };
+    const put = (id, v, x, y, rot) => { const s = { id, view: v, x, y, rot, k: 1, lift: 0, lean: 0, order: z++, stuck: false, ...mk(id) }; scene.add(s.sh, s.m); s.hit = document.createElement('div'); s.hit.className = 'hit'; s.hit.setAttribute('role', 'img'); s.hit.setAttribute('aria-label', `Sticker: ${art[id].name}`); s.hit.title = 'Pull an edge to peel it. Two clicks throw it away.'; hits.append(s.hit); s.hit.addEventListener('pointerdown', (e) => grab(e, s)); s.hit.addEventListener('dblclick', () => toss(s)); all.add(s); dirty = 3; return s; };
     const drop = (s) => { scene.remove(s.m, s.sh); s.m.material.dispose(); s.sh.material.dispose(); s.hit.remove(); all.delete(s); if (active === s) active = null; dirty = 3; };
     // x is a share of the page's width; y is a share of the screen on the first page and a distance down the page elsewhere
     const pos = (s) => [s.x * W, s.view === 'home' ? s.y * H : s.y * 1000 - scrollY], unpos = (s, X, Y) => { s.x = X / W; s.y = s.view === 'home' ? Y / H : (Y + scrollY) / 1000; };
@@ -64,7 +64,7 @@ export default ({ canvas, hits, sheet, still }) => {
         };
         const up = (ev) => {
             removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); hits.classList.remove('busy'); active = null; s.done = true;
-            if (!free) { if (from) { drop(s); if (moved < 6) from('tap'); else from('back'); return; } const f0 = s.u.fold.value; if (f0 < 5) tween(300, (u) => { s.u.fold.value = f0 + (R + .05 - f0) * spring(u); if (u === 1) flat(s); }); s.done = false; return; }
+            if (!free) { if (from) { drop(s); if (moved < 6) from('tap'); else from('back'); return; } const f0 = s.u.fold.value; if (f0 < 5) tween(300, (u) => { s.u.fold.value = f0 + (R + .05 - f0) * spring(u); if (u === 1) flat(s); }); s.done = false; if (moved < 6) { const n = ev.timeStamp; if (n - (s.tap || -1e4) < 480) toss(s); s.tap = n; } return; }
             s.done = false; const b = sheet.getBoundingClientRect(); if (sheet.classList.contains('open') && !sheet.classList.contains('away') && ev.clientX > b.left && ev.clientX < b.right && ev.clientY > b.top && ev.clientY < b.bottom) { drop(s); save(); } else lay(s, Math.atan2(-(s.vy || 1), s.vx || 1) + Math.PI - s.rot); from?.('done');
         };
         addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -89,7 +89,7 @@ export default ({ canvas, hits, sheet, still }) => {
 
     const api = {
         isOpen: () => sheet.classList.contains('open'), close, busy: () => !!active,
-        size(ratio) { W = document.documentElement.clientWidth; H = innerHeight; r.setPixelRatio(ratio); r.setSize(W, H, false); canvas.style.width = `${W}px`; canvas.style.height = `${H}px`; cam.left = 0; cam.right = W; cam.top = 0; cam.bottom = -H; cam.updateProjectionMatrix(); dirty = 3; },
+        size(ratio) { W = win.w; H = win.h; r.setPixelRatio(ratio); r.setSize(W, H, false); canvas.style.width = `${W}px`; canvas.style.height = `${H}px`; cam.left = 0; cam.right = W; cam.top = 0; cam.bottom = -H; cam.updateProjectionMatrix(); dirty = 3; },
         go(v) { view = v; count(); dirty = 3; },
         frame(lx, ly, moved) {
             const shine = Math.abs(lx - light.x) + Math.abs(ly - light.y) > .003, mine = [...all].filter((s) => s.view === view); if (!mine.length && blank) return; if (!dirty && !moved && !shine && !active) return; if (dirty) dirty--; light.set(lx, ly); canvas.style.transform = `translateY(${scrollY}px)`;

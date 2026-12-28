@@ -39,8 +39,8 @@ window.Shelf = () => {
         const el = document.createElement('div');
         el.className = 'tape';
         const tag = b.top ? `<span class="n gold">№${b.top}</span>` : `<span class="n">${MONTHS[(b.month || 1) - 1].slice(0, 3)}</span>`;
-        el.innerHTML = `<div class="face sp k${hash(b.title) % 3}${b.light ? ' lt' : ''}" style="--c:${esc(b.spine || '#4a4a4a')}">${b.cover ? `<span class="pic" style="background-image:url('${esc(b.cover)}')"></span>` : ''}<span class="t">${esc(b.title)}</span><span class="a">${esc(surname(b.author))}</span>${tag}</div>`
-            + `<div class="face cv${b.light ? ' lt' : ''}" style="--c:${esc(b.spine || '#4a4a4a')};${b.cover ? `background-image:url('${esc(b.cover)}')` : ''}">${b.cover ? '' : `<b>${esc(b.title)}</b>`}</div>`;
+        el.innerHTML = `<div class="face sp k${hash(b.title) % 3}${b.light ? ' lt' : ''}" style="--c:${esc(b.spine || '#4a4a4a')}">${b.cover ? '<span class="pic"></span>' : ''}<span class="t">${esc(b.title)}</span><span class="a">${esc(surname(b.author))}</span>${tag}</div>`
+            + `<div class="face cv${b.light ? ' lt' : ''}" style="--c:${esc(b.spine || '#4a4a4a')}">${b.cover ? '' : `<b>${esc(b.title)}</b>`}</div>`;
         const t = { v, i, el, sp: el.firstChild, cv: el.lastChild, h: 0.86 + (hash(b.title) % 15) / 100, lift: 0, liftT: 0 };
         stage.appendChild(el); tapes.push(t);
     }
@@ -49,15 +49,17 @@ window.Shelf = () => {
         t.sp.style.cssText += `;height:${h}px;top:${-h / 2}px;left:${-ws / 2}px;transform:translateZ(${d / 2}px)`;
         t.cv.style.cssText += `;height:${h}px;top:${-h / 2}px;left:${-d / 2}px;transform:rotateY(90deg) translateZ(${ws / 2}px)`;
     }
+    // Covers are only fetched as their books come near.
     // Each book takes its height from its own cover, so no cover is ever cropped. A cover that won't load shows its title.
     const RATIO = {}, NATW = {};
-    BOOKS.forEach((b, i) => {
-        if (!b.cover) return;
+    const asked = new Set();
+    const fetchCover = (i) => {
+        const b = BOOKS[i]; if (asked.has(i) || !b.cover) return; asked.add(i);
         const img = new Image();
         img.onload = () => {
             RATIO[b.id] = img.naturalHeight / img.naturalWidth; NATW[b.id] = img.naturalWidth;
             const h = Math.min(1.05, Math.max(0.78, 0.66 * RATIO[b.id]));
-            tapes.filter((t) => t.i === i).forEach((t) => { t.h = h; layoutTape(t); });
+            tapes.filter((t) => t.i === i).forEach((t) => { t.h = h; layoutTape(t); t.cv.style.backgroundImage = t.sp.querySelector('.pic').style.backgroundImage = `url("${b.cover}")`; });
         };
         img.onerror = () => {
             tapes.filter((t) => t.i === i).forEach((t) => {
@@ -67,7 +69,7 @@ window.Shelf = () => {
             b.cover = '';
         };
         img.src = b.cover;
-    });
+    };
 
     // ─── Year tabs ───
     const tabs = $('tabs'), ind = $('ind');
@@ -148,16 +150,17 @@ window.Shelf = () => {
         T += e.deltaX / (ws + gap) * 0.5;
         clearTimeout(wheelT); wheelT = setTimeout(() => { T = Math.round(T); }, 160);
     }, { passive: false });
-    let downX = 0, T0 = 0, down = false, suppress = false;
-    shelf.addEventListener('pointerdown', (e) => { if (isOpen) return; down = true; dragging = false; downX = e.clientX; T0 = T; });
+    let downX = 0, T0 = 0, lx = 0, lt = 0, speed = 0, down = false, suppress = false;
+    shelf.addEventListener('pointerdown', (e) => { if (isOpen) return; down = true; dragging = false; downX = lx = e.clientX; lt = e.timeStamp; speed = 0; T0 = T; });
     addEventListener('pointermove', (e) => {
         mx = e.clientX; my = e.clientY;
         if (!down) return;
         const dx = e.clientX - downX;
         if (!dragging && Math.abs(dx) > 5) dragging = true;
-        if (dragging) T = T0 - dx / (ws + gap);
+        if (dragging) { T = T0 - dx / (ws + gap); if (e.timeStamp > lt) speed = speed * .6 + (e.clientX - lx) / (e.timeStamp - lt) * .4; lx = e.clientX; lt = e.timeStamp; }
     });
-    addEventListener('pointerup', () => { if (dragging) { T = Math.round(T); suppress = true; setTimeout(() => { suppress = false; }, 0); } down = false; dragging = false; });
+    const letGo = (e) => { if (dragging) { const flick = e.timeStamp - lt < 90 ? speed * 170 / (ws + gap) : 0; T = Math.round(T - Math.max(-9, Math.min(9, flick))); suppress = true; setTimeout(() => { suppress = false; }, 0); } down = false; dragging = false; if (e.pointerType !== 'mouse') { mx = innerWidth / 2; my = -1e4; } };
+    addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
 
     // ─── One loop drives everything ───
     const play = $('play');
@@ -182,6 +185,7 @@ window.Shelf = () => {
         const e12 = RM ? 1 : 1 - Math.exp(-12 * dt);
         for (const t of tapes) {
             const r = rel(t.v), x = F(r);
+            if (Math.abs(x) < W / 2 + 3 * d) fetchCover(t.i);
             if (Math.abs(x) > W / 2 + 1.5 * d) { if (t.vis !== false) { t.el.style.visibility = 'hidden'; t.vis = false; } continue; }
             if (t.vis !== true) { t.el.style.visibility = ''; t.vis = true; }
             t.liftT = hover === t.v && Math.abs(r) > 0.5 && !isOpen ? 1 : 0;

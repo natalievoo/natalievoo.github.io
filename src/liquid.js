@@ -1,3 +1,4 @@
+import { view } from './view.js';
 // Oil on dark metal. The same few lines of maths paint the background and what the objects reflect of it.
 export const LIQUID = `
 float liqH(vec2 p, float t) {
@@ -28,7 +29,7 @@ void main() {
 }`;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), lerp = (a, b, k) => a + (b - a) * k;
 export default (cv, still) => {
-    const g = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
+    const g = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
     const st = { t: 40, hot: 0, hotC: rgb('#ffffff'), page: 0, light: rgb('#8fc6ff'), light0: rgb('#8fc6ff'), mixK: 1, cx: .5, cy: .5, mx: -9, my: -9, sx: 0, sy: 0, d: 9, k: 0 }; let want = 0, wantHot = 0, scale = .62, W = 0, H = 0, pageK = 0, ready = false;
     if (g) {
         const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(o)); return o; }, pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, VS)); g.attachShader(pr, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(pr); g.useProgram(pr); ready = g.getProgramParameter(pr, g.LINK_STATUS);
@@ -37,7 +38,7 @@ export default (cv, still) => {
     }
     const api = {
         state: st, scale(k) { scale = k; api.size(); },
-        size() { W = innerWidth; H = innerHeight; cv.width = Math.round(W * scale); cv.height = Math.round(H * scale); g?.viewport(0, 0, cv.width, cv.height); },
+        size() { view.w || view.measure(); W = view.w; H = view.h; cv.width = Math.round(W * scale); cv.height = Math.round(H * scale); g?.viewport(0, 0, cv.width, cv.height); },
         hot(c, x, y) { wantHot = c ? 1 : 0; if (c) { st.hotC = rgb(c); st.cx = x / H; st.cy = y / H; st.d = 0; st.k = 1; } },
         page(c, x, y, now) { if (c) { st.light0 = want ? st.light : rgb(c); st.light = rgb(c); st.mixK = want ? 0 : 1; } want = c ? 1 : 0; if (x != null) { st.cx = x / H; st.cy = y / H; } if (now) { st.page = pageK = want; st.mixK = 1; } },
         move(x, y) { const a = x / H, b = y / H; if (st.mx > -5) { st.sx += (a - st.mx) * .5; st.sy += (b - st.my) * .5; const l = Math.hypot(st.sx, st.sy); if (l > .22) { st.sx *= .22 / l; st.sy *= .22 / l; } } st.mx = a; st.my = b; },

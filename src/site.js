@@ -64,7 +64,7 @@ function route() {
     if (v !== now) {
         const from = now, anchor = !home && objects.find((a) => a.hash === `#${v.id}`), back = from && home && objects.find((a) => a.hash === `#${from.id}`), before = T.freeze(), left = anchor && from === views[0] ? centre(anchor) : null;
         if (!yard) { inside = false; page.classList.remove('playing'); world.hidden = true; }
-        bg.hot(null); views.forEach((x) => { x.hidden = x !== v; }); now = v; scrollTo({ top: 0, behavior: 'instant' });
+        bg.hot(null); $('meta[name=theme-color]').content = home ? '#141519' : v.dataset.light; views.forEach((x) => { x.hidden = x !== v; }); now = v; scrollTo({ top: 0, behavior: 'instant' });
         root.classList.toggle('at-home', home); page.classList.toggle('one', home || v.contains(story)); page.classList.remove('tucked'); v.contains(story) ? game.demo() : game.off(); root.classList.remove('hot'); if (!home) root.style.setProperty('--l', v.dataset.light);
         const at = back ? centre(back) : left; bg.page(home ? null : v.dataset.light, at?.[0], at?.[1], first); ink.go(v.id);
         $$('.dock a').forEach((a) => (a.hash === `#${v.id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -79,7 +79,7 @@ addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (ink.isO
 addEventListener('resize', () => game.mode !== 'off' && game.fit());
 // The menu steps aside as you read down and comes back when you scroll up
 let sy = 0; addEventListener('scroll', () => { const y = scrollY, d = y - sy; if (Math.abs(d) < 6 && y > 8) return; sy = y; page.classList.toggle('tucked', d > 0 && y > 90); page.classList.toggle('over', y > 40); }, { passive: true });
-let rw = innerWidth, rh = innerHeight; addEventListener('resize', () => { if (innerWidth === rw && (innerHeight === rh || !page.classList.contains('one'))) return; rw = innerWidth; rh = innerHeight; now === views[0] ? reword() : titled(false); });
+let rw = innerWidth, rh = innerHeight; addEventListener('resize', () => { if (innerWidth === rw && (Math.abs(innerHeight - rh) < 2 || !page.classList.contains('one'))) return; rw = innerWidth; rh = innerHeight; now === views[0] ? reword() : titled(false); });
 route(); T.start();
 };
 const fonts = [['900 80px Anybody', 'Natalie72'], ['800 80px Anybody', 'Natalie72'], ['900 80px "Noto Serif SC"', '福中鄔']].map((f) => document.fonts.load(...f));

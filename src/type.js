@@ -1,5 +1,5 @@
 // The big words are filled with the same liquid as the page, shaded softly from the pointer's light.
-import { LIQUID } from './liquid.js';
+import { LIQUID } from './liquid.js'; import { view } from './view.js';
 const FAM = 'Anybody', STRETCH = [['ultra-condensed', 50], ['extra-condensed', 62.5], ['condensed', 75], ['semi-condensed', 87.5], ['normal', 100], ['semi-expanded', 112.5], ['expanded', 125], ['extra-expanded', 150]];
 const VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', FS = `#version 300 es
 precision highp float; out vec4 o;
@@ -31,7 +31,7 @@ const sdf = (c) => { const w = c.width, h = c.height, d = c.getContext('2d').get
 const blur = (o, w, h, r) => { const t = new Float32Array(o.length), run = (a, b, n, m, sn, sm) => { const k = 1 / (2 * r + 1); for (let j = 0; j < m; j++) { let v = 0; const s = j * sm; for (let i = 0; i < r; i++) v += i < n ? a[s + i * sn] : 0; for (let i = 0; i < n; i++) { if (i + r < n) v += a[s + (i + r) * sn]; if (i - r - 1 >= 0) v -= a[s + (i - r - 1) * sn]; b[s + i * sn] = v * k; } } }; for (let i = 0; i < 3; i++) { run(o, t, w, h, 1, w); run(t, o, h, w, w, 1); } return o; };
 
 export default (cv, still) => {
-    const g = cv.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true }); if (!g) return null;
+    const g = cv.getContext('webgl2', { alpha: true, antialias: false }); if (!g) return null;
     const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(o)); return o; }, pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, VS)); g.attachShader(pr, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) return null; g.useProgram(pr);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const a = g.getAttribLocation(pr, 'a'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
     const U = {}; for (const k of 'ABZOVLMSXKGTHPCWQR'.split('').concat('CC', 'DD', 'KK')) U[k] = g.getUniformLocation(pr, k); g.uniform1i(U.A, 0); g.uniform1i(U.B, 1);
@@ -41,7 +41,7 @@ export default (cv, still) => {
     const box = (host, l, t, w, h) => { if (cv.parentElement !== host) host.append(cv); W = Math.max(2, Math.ceil(w)); H = Math.max(2, Math.ceil(h)); cv.style.cssText = `left:${l}px;top:${t}px;width:${W}px;height:${H}px`; cv.width = Math.round(W * ratio); cv.height = Math.round(H * ratio); g.viewport(0, 0, cv.width, cv.height); cache.forEach((t) => g.deleteTexture(t)); cache = new Map(); };
     const PAD = 14;
     const word = (t) => cache.get(t) || (cache.set(t, upload((x) => { // each line picks the width of the typeface that fits, then stretches the last bit
-        const two = innerWidth < 760 && t.includes(' '), L = (two ? [t.slice(0, t.lastIndexOf(' ')), t.slice(t.lastIndexOf(' ') + 1)] : [t]).map((s) => s.toUpperCase()), w = W - PAD * 2, h = (H - PAD * 2 - (two ? 10 : 0)) / L.length; x.fillStyle = '#fff';
+        const two = innerWidth < 760 && innerHeight > innerWidth && t.includes(' '), L = (two ? [t.slice(0, t.lastIndexOf(' ')), t.slice(t.lastIndexOf(' ') + 1)] : [t]).map((s) => s.toUpperCase()), w = W - PAD * 2, h = (H - PAD * 2 - (two ? 10 : 0)) / L.length; x.fillStyle = '#fff';
         L.forEach((s, i) => { let best; for (const [n] of STRETCH) { x.font = font(200, 820, n); x.letterSpacing = '4px'; const m = x.measureText('H').actualBoundingBoxAscent, z = 200 * h / m, sx = w / (x.measureText(s).width * h / m); if (!best || Math.abs(Math.log(sx)) < Math.abs(Math.log(best.sx))) best = { n, z, sx }; } x.font = font(best.z, 820, best.n); x.letterSpacing = `${best.z * .02}px`; const m = x.measureText(s), ink = m.actualBoundingBoxRight + m.actualBoundingBoxLeft, asc = m.actualBoundingBoxAscent, tall = asc + m.actualBoundingBoxDescent; x.save(); x.translate(PAD, PAD + i * (h + 10)); x.scale(w / ink, h / tall); x.fillText(s, m.actualBoundingBoxLeft, asc); x.restore(); });
     })), cache.get(t));
     const api = {
@@ -59,7 +59,7 @@ export default (cv, still) => {
         frame(dt, st, light, shades) {
             if (!to) return; const r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; k = Math.min(1, k + dt / .6); grow = Math.max(0, grow - dt * (6 + grow * 5)); cols = st.hotC.map((c, i) => base[i] + (c - base[i]) * st.hot);
             const q = new Float32Array(32); if (!page) shades.slice(0, 8).forEach((s, i) => q.set(s, i * 4)); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, from); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, to); g.activeTexture(g.TEXTURE0);
-            g.uniform2f(U.Z, W, H); g.uniform2f(U.O, r.left, r.top); g.uniform2f(U.V, innerWidth, innerHeight); g.uniform2f(U.L, light.x, light.y); g.uniform2f(U.M, st.mx, st.my); g.uniform2f(U.S, still ? 0 : st.sx, still ? 0 : st.sy); g.uniform1f(U.X, cv.width / W); g.uniform1f(U.K, k); g.uniform2f(U.R, from.most, to.most); g.uniform1f(U.G, grow); g.uniform1f(U.T, st.t); g.uniform1f(U.H, depth); g.uniform1f(U.P, page); g.uniform3fv(U.C, cols); g.uniform3fv(U.W, tint); g.uniform4fv(U.Q, q); g.uniform2f(U.CC, st.cx, st.cy); g.uniform1f(U.DD, st.d); g.uniform1f(U.KK, still ? 0 : st.k); g.drawArrays(g.TRIANGLES, 0, 3);
+            g.uniform2f(U.Z, W, H); g.uniform2f(U.O, r.left, r.top); g.uniform2f(U.V, view.w, view.h); g.uniform2f(U.L, light.x, light.y); g.uniform2f(U.M, st.mx, st.my); g.uniform2f(U.S, still ? 0 : st.sx, still ? 0 : st.sy); g.uniform1f(U.X, cv.width / W); g.uniform1f(U.K, k); g.uniform2f(U.R, from.most, to.most); g.uniform1f(U.G, grow); g.uniform1f(U.T, st.t); g.uniform1f(U.H, depth); g.uniform1f(U.P, page); g.uniform3fv(U.C, cols); g.uniform3fv(U.W, tint); g.uniform4fv(U.Q, q); g.uniform2f(U.CC, st.cx, st.cy); g.uniform1f(U.DD, st.d); g.uniform1f(U.KK, still ? 0 : st.k); g.drawArrays(g.TRIANGLES, 0, 3);
         },
     };
     return api;
